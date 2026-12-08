@@ -38,6 +38,8 @@
 
 ## API da agenda
 
+- Comece por `src/AgendaBarbearia.Web/Features/Agenda` para encontrar as rotas, a criação de reservas, o controle de tentativas e a retenção de contatos. `Program.cs` registra a funcionalidade com `AddAgenda()` e expõe as rotas com `MapAgendaEndpoints()`.
+- As regras de expediente e as entidades ficam no módulo Agenda. Os testes de disponibilidade, reserva, conflitos no PostgreSQL e retenção ficam em `tests/AgendaBarbearia.Tests/Agenda`.
 - `GET /api/agenda/availability` recebe barbeiro, serviço e data local; devolve somente inícios livres no fuso `America/Maceio`.
 - `POST /api/agenda/bookings` cria uma reserva anônima com nome e WhatsApp. O contato fica em `BookingContacts`; a resposta pública contém apenas a referência, barbeiro, serviço e horário.
 - `GET /api/agenda/me` lista as ocupações da data para o barbeiro autenticado. `POST /api/agenda/me/blocks`, `DELETE /api/agenda/me/blocks/{id}` e `POST /api/agenda/me/bookings/{id}/cancel` operam somente na agenda do ID autenticado.

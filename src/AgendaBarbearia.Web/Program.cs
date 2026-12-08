@@ -1,9 +1,7 @@
 using AgendaBarbearia.Infrastructure;
 using AgendaBarbearia.Web.Commands;
 using AgendaBarbearia.Web.Endpoints;
-using AgendaBarbearia.Agenda;
-using System.Threading.RateLimiting;
-using AgendaBarbearia.Web.Services;
+using AgendaBarbearia.Web.Features.Agenda;
 using AgendaBarbearia.Web.OpenApi;
 using Microsoft.OpenApi;
 
@@ -23,25 +21,7 @@ if (builder.Environment.IsDevelopment())
     });
 }
 
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<BusinessSchedule>();
-builder.Services.AddSingleton<BookingAbuseGuard>();
-builder.Services.AddScoped<CreateBooking>();
-builder.Services.AddSingleton<BookingContactRetentionService>();
-builder.Services.AddHostedService(services => services.GetRequiredService<BookingContactRetentionService>());
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("booking-ip", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions
-        {
-            PermitLimit = 10,
-            Window = TimeSpan.FromMinutes(5),
-            QueueLimit = 0,
-            AutoReplenishment = true
-        }));
-});
+builder.Services.AddAgenda();
 
 var app = builder.Build();
 

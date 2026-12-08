@@ -1,6 +1,6 @@
 using AgendaBarbearia.Agenda;
 
-namespace AgendaBarbearia.Tests;
+namespace AgendaBarbearia.Tests.Agenda;
 
 public sealed class BusinessScheduleTests
 {

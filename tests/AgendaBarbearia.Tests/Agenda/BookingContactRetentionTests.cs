@@ -1,11 +1,11 @@
 using AgendaBarbearia.Agenda;
 using AgendaBarbearia.Catalogo.EntityConfigurations;
 using AgendaBarbearia.Infrastructure.Persistence;
-using AgendaBarbearia.Web.Services;
+using AgendaBarbearia.Web.Features.Agenda;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AgendaBarbearia.Tests;
+namespace AgendaBarbearia.Tests.Agenda;
 
 public sealed class BookingContactRetentionTests
 {

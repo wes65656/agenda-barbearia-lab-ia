@@ -1,14 +1,14 @@
 using AgendaBarbearia.Acesso;
 using AgendaBarbearia.Agenda;
 using AgendaBarbearia.Infrastructure.Persistence;
-using AgendaBarbearia.Web.Services;
+using AgendaBarbearia.Web.Endpoints;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.RateLimiting;
 using Npgsql;
 
-namespace AgendaBarbearia.Web.Endpoints;
+namespace AgendaBarbearia.Web.Features.Agenda;
 
 public static class AgendaEndpoints
 {
@@ -16,7 +16,7 @@ public static class AgendaEndpoints
     {
         var agenda = api.MapGroup("/agenda");
         agenda.MapGet("/availability", GetAvailabilityAsync);
-        agenda.MapPost("/bookings", CreateBookingAsync).RequireRateLimiting("booking-ip");
+        agenda.MapPost("/bookings", CreateBookingAsync).RequireRateLimiting(AgendaRegistration.BookingIpPolicy);
 
         var own = agenda.MapGroup("/me").RequireAuthorization(policy => policy.RequireRole(AccessRoles.Barber));
         own.MapGet("", GetOwnAgendaAsync);
