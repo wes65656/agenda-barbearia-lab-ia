@@ -17,5 +17,6 @@
 - Se não conseguir rodar os testes, diga isso no PR.
 - Não apague testes nem mude o CI para passar.
 - Dúvida sobre regra: pergunte.
-- Nunca faça merge na `main`.
+- Revise cada PR e, se os checks obrigatórios passarem e não houver problemas pendentes, aprove e faça o merge na `main`.
+- Se encontrar falha ou risco material, não faça merge; explique o bloqueio ao usuário.
 

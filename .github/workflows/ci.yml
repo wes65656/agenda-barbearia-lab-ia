@@ -34,3 +34,4 @@ jobs:
       - run: dotnet restore AgendaBarbearia.sln
       - run: dotnet build AgendaBarbearia.sln --no-restore
       - run: dotnet test AgendaBarbearia.sln --no-build
+      - run: dotnet format AgendaBarbearia.sln --verify-no-changes --no-restore
