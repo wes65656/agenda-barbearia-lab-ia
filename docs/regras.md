@@ -8,7 +8,7 @@ Este documento registra o comportamento esperado do produto. Mudanças de regra 
 - O cliente pode agendar sem criar conta, informando nome e WhatsApp.
 - Haverá mais de um barbeiro, e o cliente poderá escolher com qual deseja agendar.
 - Os serviços e durações iniciais são: corte (30 minutos), barba (30 minutos) e corte + barba (60 minutos).
-- Serviços novos ou alterados devem ter duração positiva em múltiplos de 30 minutos.
+- Serviços novos ou alterados devem durar de 30 a 300 minutos, em múltiplos de 30. O máximo corresponde ao período contínuo das 13h às 18h.
 - O preço é armazenado em centavos; `null` significa preço ainda não definido. Um preço zero só é usado quando for explicitamente gratuito.
 - Serviços não são removidos fisicamente: a administração pode desativá-los, preservando seus dados para reservas existentes.
 - Os horários de início são oferecidos em intervalos de 30 minutos.
@@ -24,6 +24,7 @@ Este documento registra o comportamento esperado do produto. Mudanças de regra 
 - Um agendamento só é confirmado depois que o sistema valida e grava a reserva com sucesso.
 - Nesta versão, somente o barbeiro pode cancelar um agendamento, pelo painel; o cancelamento libera o intervalo para novos agendamentos.
 - O limite é de até três reservas futuras ativas por WhatsApp. São permitidas até cinco tentativas por WhatsApp em dez minutos e dez tentativas por endereço IP em cinco minutos.
+- Reservas novas exigem um WhatsApp brasileiro com DDD. A cota conta o mesmo número com ou sem o código de país 55 ou o prefixo 0. Contatos legados reconhecíveis são convertidos para o formato com código de país, e números antigos não reconhecidos são preservados até o fim do prazo de retenção.
 - O nome e o WhatsApp são usados para administrar a reserva e ficam acessíveis somente ao barbeiro daquela agenda. Não podem ser incluídos em logs ou respostas públicas.
 - Nome e WhatsApp são apagados 90 dias após o término da reserva ou, se cancelada, 90 dias após o cancelamento. O registro operacional e o snapshot do serviço permanecem sem esses dados pessoais.
 

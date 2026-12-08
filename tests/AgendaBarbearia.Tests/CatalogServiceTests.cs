@@ -20,6 +20,9 @@ public sealed class CatalogServiceTests
     [InlineData(0)]
     [InlineData(-30)]
     [InlineData(45)]
+    [InlineData(330)]
+    [InlineData(960)]
+    [InlineData(1440)]
     public void Create_RejectsInvalidDuration(int? durationMinutes)
     {
         var draft = new CatalogServiceDraft("Corte", null, durationMinutes ?? 0, null, 0);

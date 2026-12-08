@@ -1,0 +1,134 @@
+@page
+@{
+    ViewData["Title"] = "Área da equipe";
+}
+
+<div class="page-shell team-page">
+    <header class="team-heading">
+        <h1>Área da equipe</h1>
+        <p id="staff-intro">Entre para acessar sua agenda ou administrar os serviços.</p>
+    </header>
+
+    <noscript><p>Ative o JavaScript no navegador para entrar na área da equipe.</p></noscript>
+    <p id="session-status" class="form-message" role="status">Consultando sua sessão…</p>
+
+    <section id="login-panel" class="surface team-login" aria-labelledby="login-title" hidden>
+        <h2 id="login-title">Entrar</h2>
+        <form id="staff-login" method="post" class="vstack gap-3">
+            <div>
+                <label class="form-label" for="staff-email">E-mail</label>
+                <input class="form-control" id="staff-email" name="email" type="email" autocomplete="username" required />
+            </div>
+            <div>
+                <label class="form-label" for="staff-password">Senha</label>
+                <input class="form-control" id="staff-password" name="password" type="password" autocomplete="current-password" required />
+            </div>
+            <div>
+                <button class="button button-primary" type="submit">Entrar</button>
+            </div>
+        </form>
+    </section>
+
+    <section id="staff-dashboard" aria-label="Painel da equipe" hidden>
+        <div class="surface d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <div>
+                <h2 id="staff-name" class="h4 mb-1"></h2>
+                <p id="staff-roles" class="mb-0"></p>
+            </div>
+            <button id="staff-logout" class="button button-outline" type="button">Sair</button>
+        </div>
+
+        <section id="barber-panel" class="surface mb-4" aria-labelledby="agenda-title" hidden>
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+                <div>
+                    <h2 id="agenda-title">Minha agenda</h2>
+                    <p class="mb-0">Horário de Maceió</p>
+                </div>
+                <div>
+                    <label class="form-label" for="agenda-date">Data da agenda</label>
+                    <input class="form-control" id="agenda-date" type="date" required />
+                </div>
+            </div>
+            <p id="agenda-status" class="form-message" role="status" hidden></p>
+            <p id="agenda-action-status" class="form-message" role="status" hidden></p>
+            <ul id="agenda-items" class="list-unstyled vstack gap-3 mb-4" aria-label="Compromissos do dia" tabindex="-1"></ul>
+            <div class="border-top pt-4">
+                <h3 class="h5">Bloquear horário</h3>
+                <p>Escolha um período futuro em intervalos de 30 minutos.</p>
+                <form id="block-form" method="post" class="row g-3 align-items-end">
+                    <div class="col-sm">
+                        <label class="form-label" for="block-start">Início do bloqueio</label>
+                        <input class="form-control" type="datetime-local" id="block-start" name="startLocal" step="1800" required />
+                    </div>
+                    <div class="col-sm">
+                        <label class="form-label" for="block-end">Fim do bloqueio</label>
+                        <input class="form-control" type="datetime-local" id="block-end" name="endLocal" step="1800" required />
+                    </div>
+                    <div class="col-sm-auto">
+                        <button class="button button-primary" type="submit">Bloquear horário</button>
+                    </div>
+                </form>
+                <p id="block-status" class="form-message mt-3 mb-0" role="status" hidden></p>
+            </div>
+        </section>
+
+        <section id="catalog-panel" class="surface" aria-labelledby="catalog-title" hidden>
+            <h2 id="catalog-title">Catálogo de serviços</h2>
+            <p>Escolha quais serviços aparecem para agendamento.</p>
+            <p id="catalog-status" class="form-message" role="status" hidden></p>
+            <ul id="staff-catalog-items" class="list-unstyled vstack gap-3 mb-4" aria-label="Serviços cadastrados"></ul>
+            <div class="border-top pt-4">
+                <h3 id="service-editor-title" class="h5">Novo serviço</h3>
+                <form id="service-form" class="row g-3" method="post">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="service-name">Nome do serviço</label>
+                        <input class="form-control" id="service-name" name="name" maxlength="100" required />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label" for="service-duration">Duração (min)</label>
+                        <input class="form-control" id="service-duration" name="durationMinutes" type="number" min="30" max="@AgendaBarbearia.Catalogo.CatalogService.MaxDurationMinutes" step="30" value="30" required />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label" for="service-price">Preço (R$)</label>
+                        <input class="form-control" id="service-price" name="price" type="number" min="0" max="21474836.47" step="0.01" aria-describedby="price-help" />
+                        <p id="price-help" class="form-text mb-0">Em branco: sob consulta.</p>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label" for="service-order">Ordem</label>
+                        <input class="form-control" id="service-order" name="displayOrder" type="number" min="0" max="2147483647" step="1" value="0" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="service-description">Descrição (opcional)</label>
+                        <textarea class="form-control" id="service-description" name="description" rows="2" maxlength="500"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" id="service-active" name="isActive" type="checkbox" checked />
+                            <label class="form-check-label" for="service-active">Ativo para agendamento</label>
+                        </div>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                        <button id="service-save" class="button button-primary" type="submit">Cadastrar serviço</button>
+                        <button id="service-clear" class="button button-outline" type="button" hidden>Cancelar edição</button>
+                    </div>
+                </form>
+                <p id="service-status" class="form-message mt-3 mb-0" role="status" hidden></p>
+            </div>
+        </section>
+    </section>
+</div>
+
+<dialog id="agenda-confirm" class="surface" aria-labelledby="agenda-confirm-title" aria-describedby="agenda-confirm-description">
+    <form method="dialog" class="vstack gap-3">
+        <h2 id="agenda-confirm-title" class="h4 mb-0"></h2>
+        <p id="agenda-confirm-description" class="mb-0"></p>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="button button-outline" value="dismiss" autofocus>Voltar</button>
+            <button id="agenda-confirm-action" class="button button-primary" value="confirm">Confirmar</button>
+        </div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script type="module" src="~/js/staff.js" asp-append-version="true"></script>
+}

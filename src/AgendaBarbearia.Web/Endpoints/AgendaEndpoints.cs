@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using AgendaBarbearia.Acesso;
 using AgendaBarbearia.Agenda;
 using AgendaBarbearia.Catalogo;
@@ -71,7 +72,11 @@ public static class AgendaEndpoints
     {
         var name = request.CustomerName?.Trim();
         var whatsApp = BookingAbuseGuard.NormalizeWhatsApp(request.WhatsApp);
-        if (string.IsNullOrWhiteSpace(name) || name.Length > 120 || whatsApp is null ||
+        if (whatsApp is null)
+        {
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["whatsApp"] = ["Informe um WhatsApp brasileiro válido com DDD."] });
+        }
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 120 ||
             !DateTime.TryParseExact(request.StartLocal, "yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture,
                 System.Globalization.DateTimeStyles.None, out var localStart))
         {
@@ -245,6 +250,9 @@ public static class AgendaEndpoints
 
 public sealed class BookingAbuseGuard
 {
+    private static readonly Regex BrazilianPhone = new(
+        @"\A(?:\+?55|0)?([1-9][0-9](?:[2-5][0-9]{7}|9[0-9]{8}))\z",
+        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     private readonly byte[] _key = RandomNumberGenerator.GetBytes(32);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, AttemptWindow> _attempts = new();
     private readonly object _attemptGate = new();
@@ -271,7 +279,7 @@ public sealed class BookingAbuseGuard
 
     public long GetPhoneLockId(string phone)
     {
-        var hash = HMACSHA256.HashData(_key, Encoding.UTF8.GetBytes(NormalizeWhatsApp(phone)!));
+        var hash = HMACSHA256.HashData(_key, Encoding.UTF8.GetBytes(phone));
         return System.Buffers.Binary.BinaryPrimitives.ReadInt64BigEndian(hash);
     }
 
@@ -279,9 +287,15 @@ public sealed class BookingAbuseGuard
 
     public static string? NormalizeWhatsApp(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value)) return null;
-        var digits = new string(value.Where(character => character is >= '0' and <= '9').ToArray());
-        return digits.Length is >= 10 and <= 13 ? digits : null;
+        if (string.IsNullOrWhiteSpace(value) || value.Length > 64)
+        {
+            return null;
+        }
+
+        var compact = new string(value.Where(character => !char.IsWhiteSpace(character) &&
+            character is not ('(' or ')' or '-' or '.')).ToArray());
+        var match = BrazilianPhone.Match(compact);
+        return match.Success ? "55" + match.Groups[1].Value : null;
     }
 
     private sealed record AttemptWindow(DateTimeOffset StartedAt, int Count);

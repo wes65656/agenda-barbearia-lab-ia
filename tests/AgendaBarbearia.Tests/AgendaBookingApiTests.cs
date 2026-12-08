@@ -119,7 +119,8 @@ public sealed class AgendaBookingApiTests
         var day = NextBookableDate();
         var starts = BusinessSchedule.CandidateStarts(day).Take(5).ToArray();
         var token = await host.GetAntiforgeryRequestTokenAsync();
-        var requests = starts.Select(local => SendBookingAsync(host.Client, token, barber.Id, local, "82999991111"));
+        string[] phones = ["82999991111", "+55 82 99999-1111", "082999991111", "55 (82) 99999-1111", "82 99999 1111"];
+        var requests = starts.Zip(phones, (local, phone) => SendBookingAsync(host.Client, token, barber.Id, local, phone));
         var responses = await Task.WhenAll(requests);
         try
         {
@@ -134,6 +135,44 @@ public sealed class AgendaBookingApiTests
         await using var scope = host.Factory.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         Assert.Equal(3, await context.AgendaOccupancies.CountAsync(item => item.Kind == OccupancyKind.Booking));
+        Assert.All(await context.BookingContacts.Select(contact => contact.WhatsApp).ToListAsync(),
+            phone => Assert.Equal("5582999991111", phone));
+    }
+
+    [Fact]
+    public async Task Booking_rejects_a_dummy_phone()
+    {
+        await using var host = await PostgresApiHost.StartAsync();
+        var barber = await host.CreateAccountAsync("Barber", $"b-{Guid.NewGuid():N}@example.test", "Barber");
+        var token = await host.GetAntiforgeryRequestTokenAsync();
+        using var response = await SendBookingAsync(host.Client, token, barber.Id,
+            BusinessSchedule.CandidateStarts(NextBookableDate()).First(), "0000000000");
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Migration_normalizes_old_contacts_and_preserves_unrecognized_numbers()
+    {
+        await using var host = await PostgresApiHost.StartAsync("20261208124533_AddAgendaOccupancies");
+        var barber = await host.CreateAccountAsync("Barber", $"b-{Guid.NewGuid():N}@example.test", "Barber");
+        var start = new DateTimeOffset(2027, 1, 5, 12, 0, 0, TimeSpan.Zero);
+        await using var scope = host.Factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        string[] legacy = ["82999991111", "082999991111", "5582999991111", "0000000000"];
+        for (var index = 0; index < legacy.Length; index++)
+        {
+            var from = start.AddMinutes(30 * index);
+            context.AgendaOccupancies.Add(AgendaOccupancy.CreateBooking(
+                barber.Id, from, from.AddMinutes(30), CatalogServiceConfiguration.HaircutId,
+                "Corte", 30, null, "Cliente", legacy[index]));
+        }
+        await context.SaveChangesAsync();
+        await PostgresApiHost.MigrateAsync(context);
+
+        var contacts = await context.BookingContacts.AsNoTracking().Select(item => item.WhatsApp).ToListAsync();
+        Assert.Equal(3, contacts.Count(phone => phone == "5582999991111"));
+        Assert.Contains("0000000000", contacts);
     }
 
     [Fact]

@@ -35,7 +35,7 @@ internal sealed class PostgresApiHost : IAsyncDisposable
 
     public HttpClient Client { get; }
 
-    public static async Task<PostgresApiHost> StartAsync()
+    public static async Task<PostgresApiHost> StartAsync(string? targetMigration = null)
     {
         var baseConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Default")
             ?? "Host=localhost;Port=5432;Database=agenda_barbearia;Username=agenda_barbearia;Password=local_dev_only";
@@ -71,7 +71,7 @@ internal sealed class PostgresApiHost : IAsyncDisposable
         {
             await using var scope = factory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            await MigrateAsync(context);
+            await MigrateAsync(context, targetMigration);
             return host;
         }
         catch
@@ -81,12 +81,12 @@ internal sealed class PostgresApiHost : IAsyncDisposable
         }
     }
 
-    public static async Task MigrateAsync(ApplicationDbContext context)
+    public static async Task MigrateAsync(ApplicationDbContext context, string? targetMigration = null)
     {
         await MigrationLock.WaitAsync();
         try
         {
-            await context.Database.MigrateAsync();
+            await context.Database.MigrateAsync(targetMigration);
         }
         finally
         {
