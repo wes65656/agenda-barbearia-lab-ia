@@ -4,6 +4,8 @@ namespace AgendaBarbearia.Catalogo;
 
 public sealed class CatalogService
 {
+    public const int MaxDurationMinutes = 300;
+
     private CatalogService()
     {
     }
@@ -74,9 +76,9 @@ public sealed class CatalogService
             errors.Add("description", ["A descrição deve ter no máximo 500 caracteres."]);
         }
 
-        if (draft.DurationMinutes <= 0 || draft.DurationMinutes % 30 != 0)
+        if (draft.DurationMinutes <= 0 || draft.DurationMinutes > MaxDurationMinutes || draft.DurationMinutes % 30 != 0)
         {
-            errors.Add("durationMinutes", ["A duração deve ser positiva e múltipla de 30 minutos."]);
+            errors.Add("durationMinutes", [$"A duração deve ser de 30 a {MaxDurationMinutes} minutos, em múltiplos de 30."]);
         }
 
         if (draft.PriceInCents < 0)

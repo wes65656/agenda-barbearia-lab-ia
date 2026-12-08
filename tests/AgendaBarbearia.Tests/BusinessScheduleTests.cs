@@ -15,6 +15,12 @@ public sealed class BusinessScheduleTests
     [InlineData(2026, 12, 8, 13, 0, 60, true)]
     [InlineData(2026, 12, 8, 17, 30, 30, true)]
     [InlineData(2026, 12, 8, 17, 30, 60, false)]
+    [InlineData(2026, 12, 8, 17, 30, 420, false)]
+    [InlineData(2026, 12, 8, 18, 30, 360, false)]
+    [InlineData(2026, 12, 8, 9, 0, 960, false)]
+    [InlineData(2026, 12, 8, 9, 0, 1440, false)]
+    [InlineData(2026, 12, 8, 9, 0, 1470, false)]
+    [InlineData(2026, 12, 8, 13, 0, 300, true)]
     [InlineData(2026, 12, 7, 10, 0, 30, false)]
     [InlineData(2026, 12, 6, 10, 0, 30, false)]
     public void Booking_start_obeys_business_schedule(int year, int month, int day, int hour, int minute, int duration, bool expected)

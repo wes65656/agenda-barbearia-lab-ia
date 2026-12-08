@@ -1,10 +1,99 @@
-﻿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Agende seu horário";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero-photo" aria-hidden="true"></div>
+    <div class="page-shell hero-inner">
+        <p class="eyebrow hero-kicker"><span></span> BARBEARIA · MACEIÓ</p>
+        <h1 id="hero-title">Seu estilo.<br /><em>Seu horário.</em></h1>
+        <p class="hero-description">Corte, barba e um tempo pra você. Escolha seu barbeiro e reserve seu horário online.</p>
+        <a class="button button-gold" href="#agendar">Agendar agora <span aria-hidden="true">↓</span></a>
+    </div>
+</section>
+<div class="hours-strip">
+    <div class="page-shell hours-inner">
+        <span><i aria-hidden="true">◷</i> Terça a sábado <strong>09h–18h</strong></span>
+        <span>Intervalo das 12h às 13h</span>
+    </div>
 </div>
+
+<section class="page-shell booking-section" id="agendar" aria-labelledby="booking-title">
+    <div class="booking-heading">
+        <p class="eyebrow">RESERVA ONLINE</p>
+        <h2 id="booking-title">Marque seu horário</h2>
+        <p>Escolha o serviço, o barbeiro e um horário disponível.</p>
+    </div>
+    <div class="booking-layout">
+        <div class="surface booking-card">
+            <noscript><p>Ative o JavaScript no navegador para consultar horários e reservar.</p></noscript>
+            <form id="booking-form">
+                <div id="catalog-state" class="message" role="status" aria-live="polite">Carregando serviços e barbeiros…</div>
+                <button class="button button-outline mt-2" id="retry-catalog" type="button" hidden>Tentar novamente</button>
+                <fieldset id="booking-controls" disabled>
+                    <legend class="section-label">Escolha seu horário</legend>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label" for="booking-service">Serviço</label>
+                            <select class="form-select" id="booking-service" required><option value="">Selecione o serviço</option></select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="booking-barber">Barbeiro</label>
+                            <select class="form-select" id="booking-barber" required><option value="">Selecione o barbeiro</option></select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="booking-date">Data</label>
+                            <input class="form-control" id="booking-date" type="date" required />
+                        </div>
+                    </div>
+                    <fieldset class="slot-fieldset" id="booking-slots-area">
+                        <legend class="form-label">Horários disponíveis</legend>
+                        <p id="availability-state" class="field-note" role="status" aria-live="polite">Escolha o serviço e o barbeiro para ver os horários.</p>
+                        <div id="booking-slots" class="slot-grid"></div>
+                        <button class="button button-outline" id="retry-availability" type="button" hidden>Atualizar horários</button>
+                    </fieldset>
+                    <hr />
+                    <h3 class="section-label">Seus dados</h3>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label" for="booking-name">Nome</label>
+                            <input class="form-control" id="booking-name" autocomplete="name" maxlength="120" required />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="booking-phone">WhatsApp</label>
+                            <input class="form-control" id="booking-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="(82) 99999-9999" required />
+                        </div>
+                    </div>
+                    <p class="field-note mt-3">O barbeiro usa seus dados apenas para administrar a reserva. <a asp-page="/Privacy">Saiba mais</a>.</p>
+                    <div id="booking-message" class="message mb-3" role="status" aria-live="polite" hidden></div>
+                    <button class="button button-primary booking-submit" id="booking-submit" type="submit" disabled>Confirmar reserva <span aria-hidden="true">→</span></button>
+                </fieldset>
+            </form>
+            <div id="booking-confirmation" class="confirmation" tabindex="-1" hidden>
+                <span class="confirmation-mark" aria-hidden="true">✓</span>
+                <h3>Reserva confirmada</h3>
+                <p id="confirmation-details"></p>
+                <p class="confirmation-reference">Código da reserva <strong id="confirmation-reference"></strong></p>
+                <button class="button button-outline" type="button" id="book-again">Fazer outra reserva</button>
+            </div>
+        </div>
+
+        <aside class="booking-summary" aria-label="Resumo da reserva">
+            <p class="eyebrow">SEU HORÁRIO</p>
+            <h3>Sua reserva</h3>
+            <dl aria-live="polite">
+                <div><dt>Serviço</dt><dd id="summary-service">A escolher</dd></div>
+                <div><dt>Barbeiro</dt><dd id="summary-barber">A escolher</dd></div>
+                <div><dt>Data e horário</dt><dd id="summary-slot">A escolher</dd></div>
+                <div class="summary-price"><dt>Valor</dt><dd id="summary-price">—</dd></div>
+            </dl>
+            <p>Horários de Maceió (AL).</p>
+        </aside>
+    </div>
+</section>
+
+@section Scripts {
+    <script type="module" src="~/js/booking.js" asp-append-version="true"></script>
+}

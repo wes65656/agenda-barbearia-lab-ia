@@ -4,11 +4,25 @@ using AgendaBarbearia.Web.Endpoints;
 using AgendaBarbearia.Agenda;
 using System.Threading.RateLimiting;
 using AgendaBarbearia.Web.Services;
+using AgendaBarbearia.Web.OpenApi;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
 builder.Services.AddBarbeariaInfrastructure(builder.Configuration);
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen(options =>
+    {
+        options.SwaggerDoc("v1", new OpenApiInfo { Title = "Agenda Barbearia API", Version = "v1" });
+        options.DocInclusionPredicate((_, endpoint) =>
+            endpoint.RelativePath?.StartsWith("api/", StringComparison.Ordinal) == true);
+        options.OperationFilter<AntiforgeryHeaderOperationFilter>();
+    });
+}
+
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<BusinessSchedule>();
 builder.Services.AddSingleton<BookingAbuseGuard>();
@@ -52,6 +66,12 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+if (app.Environment.IsDevelopment())
+{
+    app.MapSwagger();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("./v1/swagger.json", "Agenda Barbearia API"));
+}
+
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();

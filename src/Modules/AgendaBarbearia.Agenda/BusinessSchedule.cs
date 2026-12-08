@@ -50,9 +50,10 @@ public sealed class BusinessSchedule(TimeProvider timeProvider)
             return false;
         }
 
-        var end = localStart.AddMinutes(durationMinutes);
-        var morningStart = localStart.TimeOfDay >= TimeSpan.FromHours(9) && end.TimeOfDay <= TimeSpan.FromHours(12);
-        var afternoonStart = localStart.TimeOfDay >= TimeSpan.FromHours(13) && end.TimeOfDay <= TimeSpan.FromHours(18);
+        var startOfDay = localStart.TimeOfDay;
+        var endOfDay = startOfDay + TimeSpan.FromMinutes(durationMinutes);
+        var morningStart = startOfDay >= TimeSpan.FromHours(9) && endOfDay <= TimeSpan.FromHours(12);
+        var afternoonStart = startOfDay >= TimeSpan.FromHours(13) && endOfDay <= TimeSpan.FromHours(18);
         return morningStart || afternoonStart;
     }
 

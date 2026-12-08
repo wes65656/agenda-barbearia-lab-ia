@@ -8,7 +8,7 @@ Permitir consultar disponibilidade e marcar serviços com profissionais da barbe
 
 ## Estado do projeto
 
-O backend oferece APIs de catálogo, acesso e agenda: disponibilidade, reserva anônima, consulta da agenda própria, bloqueios e cancelamento pelo barbeiro. A interface visual permanece fora desta etapa.
+O site permite consultar horários e reservar sem conta. A área da equipe tem login, agenda do barbeiro e gestão do catálogo para administradores. As telas usam as APIs do próprio projeto.
 
 ## Stack definida
 
@@ -46,17 +46,15 @@ dotnet tool restore
 docker compose up -d --wait
 dotnet restore AgendaBarbearia.sln
 dotnet build AgendaBarbearia.sln
-dotnet run --project src/AgendaBarbearia.Web
-```
-
-Em outro terminal, execute os testes com `dotnet test AgendaBarbearia.sln`. Para atualizar o banco local, use:
-
-```powershell
 dotnet ef database update --project src/Infrastructure/AgendaBarbearia.Infrastructure.csproj --startup-project src/AgendaBarbearia.Web/AgendaBarbearia.Web.csproj
+dotnet run --project src/AgendaBarbearia.Web --launch-profile https
 ```
+
+Abra [Agendamento](https://localhost:7182/) ou [Área da equipe](https://localhost:7182/Equipe). O agendamento precisa de pelo menos uma conta de barbeiro, criada com o comando abaixo. Em outro terminal, execute os testes com `dotnet test AgendaBarbearia.sln`.
 
 Para parar o PostgreSQL local: `docker compose down`.
 
+Foto da página inicial por [Mostafa Meraji, no Unsplash](https://unsplash.com/photos/man-in-red-and-white-striped-shirt-v7DgWdQL_eE).
 
 ## Preparar o banco e provisionar contas
 
@@ -72,6 +70,8 @@ Os comandos solicitam nome e e-mail e leem a senha sem exibi-la na tela. Não h�
 
 ## Contratos HTTP disponíveis
 
+No Rider, rode o perfil `https` do projeto `AgendaBarbearia.Web`. Pelo terminal, use `dotnet run --project src/AgendaBarbearia.Web --launch-profile https`. Em desenvolvimento, as APIs ficam disponíveis para teste no [Swagger UI](https://localhost:7182/swagger).
+
 - `GET /api/catalog/services`: serviços ativos, com duração em minutos e `priceInCents` (nulo enquanto o preço não foi definido).
 - `GET /api/catalog/barbers`: barbeiros bookable, retornando apenas `id` e `displayName`.
 - `GET /api/auth/antiforgery`: prepara o cookie antiforgery e retorna `requestToken`.
@@ -84,4 +84,4 @@ Os comandos solicitam nome e e-mail e leem a senha sem exibi-la na tela. Não h�
 
 Conflitos de horário retornam `409`; limites de tentativa e cota de reservas retornam `429`. A resposta pública de reserva não inclui nome nem WhatsApp. O contato é acessível apenas ao barbeiro responsável e apagado após 90 dias do fim/cancelamento; as regras estão detalhadas em [docs/regras.md](docs/regras.md).
 
-Operações `POST` e `PUT` em `/api` usam o cookie Identity e requerem o valor `requestToken` no cabeçalho `X-CSRF-TOKEN`. Gere um token novo depois do login antes de enviar mutações. A conta ShopAdmin é provisionada pelo comando local acima; barbeiros comuns não podem alterar o catálogo.
+No Swagger, use **Try it out** para executar as operações. Para alterar dados ou fazer login, execute primeiro `GET /api/auth/antiforgery` e copie o `requestToken` para o campo `X-CSRF-TOKEN` da operação. Depois do login, gere um novo token na mesma aba. O navegador mantém o cookie da sessão para as rotas que exigem login.
