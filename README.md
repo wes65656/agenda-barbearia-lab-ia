@@ -1,7 +1,6 @@
 # Agenda Barbearia
 
-Sistema de agendamento para uma barbearia, desenvolvido com apoio de IA.
-
+Sistema de agendamento para uma barbearia, desenvolvido com SDD
 ## Objetivo inicial
 
 Permitir consultar disponibilidade e marcar serviços com profissionais da barbearia, sem reservas conflitantes. Nesta versão, cancelamentos são feitos pelo barbeiro no painel.
