@@ -1,0 +1,34 @@
+# Regras do negócio
+
+Este documento registra o comportamento esperado do produto. Mudanças de regra devem atualizar este arquivo no mesmo PR da implementação.
+
+## Agendamentos
+
+- Um agendamento pertence a um cliente, a um profissional e a um serviço.
+- O cliente pode agendar sem criar conta, informando nome e WhatsApp.
+- Haverá mais de um barbeiro, e o cliente poderá escolher com qual deseja agendar.
+- Os serviços e durações iniciais são: corte (30 minutos), barba (30 minutos) e corte + barba (60 minutos).
+- Os horários de início são oferecidos em intervalos de 30 minutos.
+- O expediente é de terça-feira a sábado, das 9h às 18h, com pausa para almoço das 12h às 13h.
+- A duração do serviço determina o intervalo ocupado; o agendamento deve caber integralmente no expediente e não pode atravessar o almoço.
+- Só é possível agendar para os próximos 30 dias, e nunca para um horário no passado.
+- O fuso horário do negócio é `America/Maceio`; datas e horários são gravados no banco em UTC.
+- Não pode haver dois agendamentos ativos sobrepostos para o mesmo profissional.
+- Reservas e bloqueios de agenda compartilham a mesma tabela de ocupações e a mesma proteção contra sobreposição.
+- Não é possível criar um bloqueio em um período que já contém uma reserva; a reserva precisa ser cancelada antes.
+- Cada barbeiro pode ver e alterar somente a própria agenda.
+- Horários oferecidos precisam respeitar o expediente, as folgas e os bloqueios cadastrados.
+- Um agendamento só é confirmado depois que o sistema valida e grava a reserva com sucesso.
+- Nesta versão, somente o barbeiro pode cancelar um agendamento, pelo painel; o cancelamento libera o intervalo para novos agendamentos.
+
+## Acesso do barbeiro
+
+- Não há cadastro público de barbeiros.
+- A conta do barbeiro é criada por comando administrativo ou por carga inicial de dados.
+- O barbeiro cancela agendamentos pelo painel.
+
+## Pontos a definir
+
+- Política de atraso, tolerância e duração de intervalos entre serviços.
+- Regras de preço, sinal, pagamento e falta.
+
