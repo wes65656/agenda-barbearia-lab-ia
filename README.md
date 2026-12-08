@@ -8,7 +8,7 @@ Permitir consultar disponibilidade e marcar serviços com profissionais da barbe
 
 ## Estado do projeto
 
-O backend já tem persistência e Identity. A API pública de catálogo, a manutenção administrativa dos serviços e a sessão do barbeiro estão disponíveis. Agenda e interface visual ainda serão implementadas.
+O backend oferece APIs de catálogo, acesso e agenda: disponibilidade, reserva anônima, consulta da agenda própria, bloqueios e cancelamento pelo barbeiro. A interface visual permanece fora desta etapa.
 
 ## Stack definida
 
@@ -77,5 +77,11 @@ Os comandos solicitam nome e e-mail e leem a senha sem exibi-la na tela. Não h�
 - `GET /api/auth/antiforgery`: prepara o cookie antiforgery e retorna `requestToken`.
 - `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`: sessão por cookie Identity.
 - `GET|POST /api/admin/catalog/services` e `PUT /api/admin/catalog/services/{id}`: gestão do catálogo, exclusiva da role `ShopAdmin`.
+- `GET /api/agenda/availability?barberId={id}&serviceId={id}&date=AAAA-MM-DD`: horários livres locais.
+- `POST /api/agenda/bookings`: cria reserva sem conta com `barberId`, `serviceId`, `startLocal`, `customerName` e `whatsApp`.
+- `GET /api/agenda/me?date=AAAA-MM-DD`: ocupações da própria agenda, exclusivo para a role `Barber`.
+- `POST /api/agenda/me/blocks`, `DELETE /api/agenda/me/blocks/{id}` e `POST /api/agenda/me/bookings/{id}/cancel`: gerencia bloqueios e cancela reservas da própria agenda.
+
+Conflitos de horário retornam `409`; limites de tentativa e cota de reservas retornam `429`. A resposta pública de reserva não inclui nome nem WhatsApp. O contato é acessível apenas ao barbeiro responsável e apagado após 90 dias do fim/cancelamento; as regras estão detalhadas em [docs/regras.md](docs/regras.md).
 
 Operações `POST` e `PUT` em `/api` usam o cookie Identity e requerem o valor `requestToken` no cabeçalho `X-CSRF-TOKEN`. Gere um token novo depois do login antes de enviar mutações. A conta ShopAdmin é provisionada pelo comando local acima; barbeiros comuns não podem alterar o catálogo.

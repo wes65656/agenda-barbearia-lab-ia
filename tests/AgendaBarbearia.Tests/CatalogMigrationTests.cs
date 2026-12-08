@@ -32,7 +32,7 @@ public sealed class CatalogMigrationTests
                 .Options;
 
             await using var context = new ApplicationDbContext(options);
-            await context.Database.MigrateAsync();
+            await PostgresApiHost.MigrateAsync(context);
 
             var services = await context.CatalogServices.AsNoTracking()
                 .OrderBy(service => service.DisplayOrder)
