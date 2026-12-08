@@ -3,7 +3,7 @@ using AgendaBarbearia.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace AgendaBarbearia.Tests;
+namespace AgendaBarbearia.Tests.Acesso;
 
 public class IdentityMigrationTests
 {

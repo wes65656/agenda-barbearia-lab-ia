@@ -1,9 +1,10 @@
 using AgendaBarbearia.Acesso;
+using AgendaBarbearia.Web.Endpoints;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 
-namespace AgendaBarbearia.Web.Endpoints;
+namespace AgendaBarbearia.Web.Features.Acesso;
 
 public static class AccessEndpoints
 {
