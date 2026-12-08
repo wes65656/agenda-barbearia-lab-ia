@@ -1,0 +1,125 @@
+using AgendaBarbearia.Acesso;
+using AgendaBarbearia.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace AgendaBarbearia.Web.Commands;
+
+public static class ProvisionBarberCommand
+{
+    private const string BarberRole = "Barber";
+
+    public static async Task<int> RunAsync(IServiceProvider services)
+    {
+        Console.Write("Nome de exibição do barbeiro: ");
+        var displayName = Console.ReadLine()?.Trim();
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            Console.Error.WriteLine("O nome de exibição é obrigatório.");
+            return 1;
+        }
+
+        Console.Write("E-mail de acesso: ");
+        var email = Console.ReadLine()?.Trim();
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            Console.Error.WriteLine("O e-mail é obrigatório.");
+            return 1;
+        }
+
+        if (Console.IsInputRedirected)
+        {
+            Console.Error.WriteLine("Execute este comando em um terminal interativo para informar a senha com segurança.");
+            return 1;
+        }
+
+        Console.Write("Senha (mínimo 12 caracteres, com maiúscula, minúscula, número e símbolo): ");
+        var password = ReadSecret();
+        Console.Write("Confirme a senha: ");
+        var confirmation = ReadSecret();
+        if (!string.Equals(password, confirmation, StringComparison.Ordinal))
+        {
+            Console.Error.WriteLine("As senhas não coincidem.");
+            return 1;
+        }
+
+        await using var scope = services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<BarberAccount>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+
+        if (!await roleManager.RoleExistsAsync(BarberRole))
+        {
+            var roleResult = await roleManager.CreateAsync(new IdentityRole<Guid>(BarberRole));
+            if (!roleResult.Succeeded)
+            {
+                WriteErrors(roleResult.Errors);
+                return 1;
+            }
+        }
+
+        var account = new BarberAccount
+        {
+            Id = Guid.NewGuid(),
+            UserName = email,
+            Email = email,
+            DisplayName = displayName,
+            IsBookable = true
+        };
+        var createResult = await userManager.CreateAsync(account, password);
+        if (!createResult.Succeeded)
+        {
+            WriteErrors(createResult.Errors);
+            return 1;
+        }
+
+        var assignmentResult = await userManager.AddToRoleAsync(account, BarberRole);
+        if (!assignmentResult.Succeeded)
+        {
+            WriteErrors(assignmentResult.Errors);
+            return 1;
+        }
+
+        await transaction.CommitAsync();
+        Console.WriteLine("Conta de barbeiro criada.");
+        return 0;
+    }
+
+    private static string ReadSecret()
+    {
+        var secret = new System.Text.StringBuilder();
+        while (true)
+        {
+            var key = Console.ReadKey(intercept: true);
+            if (key.Key == ConsoleKey.Enter)
+            {
+                Console.WriteLine();
+                return secret.ToString();
+            }
+
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                if (secret.Length > 0)
+                {
+                    secret.Length--;
+                }
+
+                continue;
+            }
+
+            if (!char.IsControl(key.KeyChar))
+            {
+                secret.Append(key.KeyChar);
+            }
+        }
+    }
+
+    private static void WriteErrors(IEnumerable<IdentityError> errors)
+    {
+        foreach (var error in errors)
+        {
+            Console.Error.WriteLine(error.Description);
+        }
+    }
+}

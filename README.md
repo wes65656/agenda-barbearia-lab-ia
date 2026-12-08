@@ -53,3 +53,14 @@ Em outro terminal, execute os testes com `dotnet test AgendaBarbearia.sln`. A at
 
 Para parar o PostgreSQL local: `docker compose down`.
 
+
+## Preparar o banco e criar uma conta de barbeiro
+
+Depois de subir o PostgreSQL e restaurar as ferramentas locais, aplique as migrations:
+
+```powershell
+dotnet ef database update --project src/Infrastructure/AgendaBarbearia.Infrastructure.csproj --startup-project src/AgendaBarbearia.Web/AgendaBarbearia.Web.csproj
+dotnet run --project src/AgendaBarbearia.Web -- provision-barber
+```
+
+O comando solicita nome e e-mail e lê a senha sem exibi-la na tela. Não há cadastro público de barbeiros.
