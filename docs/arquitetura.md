@@ -38,3 +38,12 @@
 
 As decisões adotadas devem ser registradas individualmente em `docs/decisoes/`.
 
+
+## Persistência e identidade
+
+- `AgendaBarbearia.Infrastructure` contém o `ApplicationDbContext`, registra PostgreSQL/Npgsql e mantém as migrations.
+- O contexto é compartilhado pelos módulos para que a proteção contra sobreposição de reservas e bloqueios seja garantida no mesmo banco.
+- Cada módulo mantém suas entidades e configurações EF; o contexto as reúne na aplicação.
+- O módulo Acesso contém a conta `BarberAccount`, baseada em ASP.NET Core Identity com chave `Guid`.
+- Não existe cadastro público de barbeiros. A conta é criada pelo comando local documentado no README.
+- A string `Default` em `appsettings.Development.json` é somente para o Compose local. Não há configuração de hospedagem ou deploy.
