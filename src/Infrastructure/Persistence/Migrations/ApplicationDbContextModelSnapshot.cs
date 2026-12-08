@@ -97,6 +97,75 @@ namespace AgendaBarbearia.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("AgendaBarbearia.Catalogo.CatalogService", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("PriceInCents")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive", "DisplayOrder", "Name");
+
+                    b.ToTable("CatalogServices", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CatalogServices_DisplayOrder", "\"DisplayOrder\" >= 0");
+
+                            t.HasCheckConstraint("CK_CatalogServices_DurationMinutes", "\"DurationMinutes\" > 0 AND \"DurationMinutes\" % 30 = 0");
+
+                            t.HasCheckConstraint("CK_CatalogServices_PriceInCents", "\"PriceInCents\" IS NULL OR \"PriceInCents\" >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000001"),
+                            DisplayOrder = 0,
+                            DurationMinutes = 30,
+                            IsActive = true,
+                            Name = "Corte"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000002"),
+                            DisplayOrder = 1,
+                            DurationMinutes = 30,
+                            IsActive = true,
+                            Name = "Barba"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000003"),
+                            DisplayOrder = 2,
+                            DurationMinutes = 60,
+                            IsActive = true,
+                            Name = "Corte + barba"
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")

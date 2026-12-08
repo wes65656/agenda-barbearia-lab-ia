@@ -24,9 +24,17 @@
 
 ## Módulos
 
-- **Catálogo:** serviços, preços e duração.
+- **Catálogo:** serviços, preços e duração; leitura pública e manutenção protegida pela role `ShopAdmin`.
 - **Agenda:** expediente, disponibilidade, bloqueios e agendamentos.
-- **Acesso:** autenticação do barbeiro e permissões administrativas com ASP.NET Core Identity.
+- **Acesso:** autenticação por cookie com ASP.NET Core Identity, role `Barber` para profissionais e role separada `ShopAdmin` para catálogo.
+
+## API de catálogo e acesso
+
+- O host Web publica `GET /api/catalog/services` e `GET /api/catalog/barbers` sem autenticação. DTOs públicos são explícitos e não incluem e-mail ou nome de usuário.
+- A gestão administrativa do catálogo e as operações de sessão usam JSON e cookies Identity. A role `ShopAdmin` controla a gestão de serviços.
+- Todos os métodos HTTP de mutação sob `/api` passam por validação antiforgery com o cabeçalho `X-CSRF-TOKEN`; o token é obtido por `GET /api/auth/antiforgery`.
+- Login usa resposta genérica para credenciais inválidas e lockout de 5 tentativas por 15 minutos. Os cookies de autenticação são HttpOnly, Secure e SameSite Lax.
+- As rotas disponíveis e o fluxo local de provisionamento estão documentados no README.
 
 ## Limites importantes
 

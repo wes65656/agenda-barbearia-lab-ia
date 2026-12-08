@@ -8,6 +8,9 @@ Este documento registra o comportamento esperado do produto. Mudanças de regra 
 - O cliente pode agendar sem criar conta, informando nome e WhatsApp.
 - Haverá mais de um barbeiro, e o cliente poderá escolher com qual deseja agendar.
 - Os serviços e durações iniciais são: corte (30 minutos), barba (30 minutos) e corte + barba (60 minutos).
+- Serviços novos ou alterados devem ter duração positiva em múltiplos de 30 minutos.
+- O preço é armazenado em centavos; `null` significa preço ainda não definido. Um preço zero só é usado quando for explicitamente gratuito.
+- Serviços não são removidos fisicamente: a administração pode desativá-los, preservando seus dados para reservas existentes.
 - Os horários de início são oferecidos em intervalos de 30 minutos.
 - O expediente é de terça-feira a sábado, das 9h às 18h, com pausa para almoço das 12h às 13h.
 - A duração do serviço determina o intervalo ocupado; o agendamento deve caber integralmente no expediente e não pode atravessar o almoço.
@@ -25,6 +28,9 @@ Este documento registra o comportamento esperado do produto. Mudanças de regra 
 
 - Não há cadastro público de barbeiros.
 - A conta do barbeiro é criada por comando administrativo ou por carga inicial de dados.
+- A role `Barber` permite operações da própria agenda; ela não concede acesso de administração do catálogo.
+- Somente uma conta provisionada na role `ShopAdmin` pode criar, editar, ativar e desativar serviços.
+- O catálogo público mostra apenas serviços ativos e barbeiros bookable. Dados de login de barbeiros não são expostos por endpoints públicos.
 - O barbeiro cancela agendamentos pelo painel.
 
 ## Pontos a definir
