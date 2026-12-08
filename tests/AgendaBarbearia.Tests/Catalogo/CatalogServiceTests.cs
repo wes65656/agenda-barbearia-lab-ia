@@ -1,6 +1,6 @@
 using AgendaBarbearia.Catalogo;
 
-namespace AgendaBarbearia.Tests;
+namespace AgendaBarbearia.Tests.Catalogo;
 
 public sealed class CatalogServiceTests
 {

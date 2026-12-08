@@ -2,6 +2,7 @@ using AgendaBarbearia.Infrastructure;
 using AgendaBarbearia.Web.Commands;
 using AgendaBarbearia.Web.Endpoints;
 using AgendaBarbearia.Web.Features.Agenda;
+using AgendaBarbearia.Web.Features.Catalogo;
 using AgendaBarbearia.Web.OpenApi;
 using Microsoft.OpenApi;
 
