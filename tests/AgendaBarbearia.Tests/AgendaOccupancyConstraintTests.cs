@@ -63,6 +63,42 @@ public sealed class AgendaOccupancyConstraintTests
         Assert.Equal(PostgresErrorCodes.CheckViolation, exception.SqlState);
     }
 
+    [Fact]
+    public async Task Database_rejects_booking_without_contact()
+    {
+        await using var host = await PostgresApiHost.StartAsync();
+        var barber = await host.CreateAccountAsync("Barber", $"b-{Guid.NewGuid():N}@example.test", "Barber");
+        await using var scope = host.Factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var start = new DateTimeOffset(2027, 1, 5, 13, 0, 0, TimeSpan.Zero);
+        var exception = await Assert.ThrowsAsync<PostgresException>(() => context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "AgendaOccupancies"
+                ("Id", "BarberId", "StartUtc", "EndUtc", "Kind", "ReleasedAtUtc", "ServiceId", "ServiceName", "ServiceDurationMinutes", "ServicePriceInCents")
+            VALUES
+                ({Guid.NewGuid()}, {barber.Id}, {start}, {start.AddMinutes(30)}, {"Booking"}, {null}, {Guid.NewGuid()}, {"Corte"}, {30}, {null})
+            """));
+        Assert.Equal("23514", exception.SqlState);
+        Assert.Equal("CK_AgendaOccupancies_BookingContact", exception.ConstraintName);
+    }
+
+    [Fact]
+    public async Task Database_rejects_booking_interval_that_disagrees_with_service_duration()
+    {
+        await using var host = await PostgresApiHost.StartAsync();
+        var barber = await host.CreateAccountAsync("Barber", $"b-{Guid.NewGuid():N}@example.test", "Barber");
+        await using var scope = host.Factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var start = new DateTimeOffset(2027, 1, 5, 13, 0, 0, TimeSpan.Zero);
+        var exception = await Assert.ThrowsAsync<PostgresException>(() => context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "AgendaOccupancies"
+                ("Id", "BarberId", "StartUtc", "EndUtc", "Kind", "ReleasedAtUtc", "ServiceId", "ServiceName", "ServiceDurationMinutes", "ServicePriceInCents")
+            VALUES
+                ({Guid.NewGuid()}, {barber.Id}, {start}, {start.AddMinutes(60)}, {"Booking"}, {null}, {Guid.NewGuid()}, {"Corte"}, {30}, {null})
+            """));
+        Assert.Equal(PostgresErrorCodes.CheckViolation, exception.SqlState);
+        Assert.Equal("CK_AgendaOccupancies_DurationMatchesInterval", exception.ConstraintName);
+    }
+
     private static async Task InsertAsync(PostgresApiHost host, AgendaOccupancy occupancy)
     {
         await using var scope = host.Factory.Services.CreateAsyncScope();

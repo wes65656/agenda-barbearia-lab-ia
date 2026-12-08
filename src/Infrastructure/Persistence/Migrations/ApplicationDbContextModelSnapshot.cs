@@ -139,6 +139,8 @@ namespace AgendaBarbearia.Infrastructure.Persistence.Migrations
 
                     b.ToTable("AgendaOccupancies", null, t =>
                         {
+                            t.HasCheckConstraint("CK_AgendaOccupancies_DurationMatchesInterval", "\"Kind\" <> 'Booking' OR \"EndUtc\" = \"StartUtc\" + (\"ServiceDurationMinutes\" * INTERVAL '1 minute')");
+
                             t.HasCheckConstraint("CK_AgendaOccupancies_Interval", "\"EndUtc\" > \"StartUtc\"");
 
                             t.HasCheckConstraint("CK_AgendaOccupancies_Kind", "\"Kind\" IN ('Booking', 'Block')");

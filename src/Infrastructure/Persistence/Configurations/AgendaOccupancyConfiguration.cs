@@ -15,6 +15,7 @@ public sealed class AgendaOccupancyConfiguration : IEntityTypeConfiguration<Agen
             table.HasCheckConstraint("CK_AgendaOccupancies_Kind", "\"Kind\" IN ('Booking', 'Block')");
             table.HasCheckConstraint("CK_AgendaOccupancies_KindFields", "(\"Kind\" = 'Booking' AND \"ServiceId\" IS NOT NULL AND \"ServiceName\" IS NOT NULL AND \"ServiceDurationMinutes\" IS NOT NULL AND \"ServiceDurationMinutes\" > 0 AND (\"ServicePriceInCents\" IS NULL OR \"ServicePriceInCents\" >= 0)) OR (\"Kind\" = 'Block' AND \"ServiceId\" IS NULL AND \"ServiceName\" IS NULL AND \"ServiceDurationMinutes\" IS NULL AND \"ServicePriceInCents\" IS NULL)");
             table.HasCheckConstraint("CK_AgendaOccupancies_ServiceDuration", "\"ServiceDurationMinutes\" IS NULL OR (\"ServiceDurationMinutes\" > 0 AND \"ServiceDurationMinutes\" % 30 = 0)");
+            table.HasCheckConstraint("CK_AgendaOccupancies_DurationMatchesInterval", "\"Kind\" <> 'Booking' OR \"EndUtc\" = \"StartUtc\" + (\"ServiceDurationMinutes\" * INTERVAL '1 minute')");
         });
 
         builder.HasKey(item => item.Id);

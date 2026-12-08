@@ -15,7 +15,8 @@ public sealed class BookingContactRetentionTests
         await using var host = await PostgresApiHost.StartAsync();
         var barber = await host.CreateAccountAsync("Barber", $"b-{Guid.NewGuid():N}@example.test", "Barber");
         var now = DateTimeOffset.UtcNow;
-        var expired = AgendaOccupancy.CreateBooking(barber.Id, now.AddDays(-100), now.AddDays(-99),
+        var expiredStart = now.AddDays(-100);
+        var expired = AgendaOccupancy.CreateBooking(barber.Id, expiredStart, expiredStart.AddMinutes(30),
             CatalogServiceConfiguration.HaircutId, "Corte", 30, null, "Antigo", "82999990000");
         var recent = AgendaOccupancy.CreateBooking(barber.Id, now.AddDays(-2), now.AddDays(-2).AddMinutes(30),
             CatalogServiceConfiguration.HaircutId, "Corte", 30, null, "Recente", "82999991111");
