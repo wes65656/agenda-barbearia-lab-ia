@@ -94,4 +94,3 @@ Run `dotnet build`, `dotnet test`, `dotnet format --verify-no-changes`, and `doc
 - Failure coverage: missing config, isolated schema cleanup, migration discovery, and middleware ordering are called out in Review Focus; these will be checked in code and tests.
 - Interface consistency: `ApplicationDbContext`, `BarberAccount`, and `AddBarbeariaInfrastructure` names are used consistently.
 - Scope: one persistence/Identity deliverable; no booking entities or frontend behavior are added.
-
