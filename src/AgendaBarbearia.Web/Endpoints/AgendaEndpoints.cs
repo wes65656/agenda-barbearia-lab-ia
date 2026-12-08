@@ -1,10 +1,7 @@
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.RegularExpressions;
 using AgendaBarbearia.Acesso;
 using AgendaBarbearia.Agenda;
-using AgendaBarbearia.Catalogo;
 using AgendaBarbearia.Infrastructure.Persistence;
+using AgendaBarbearia.Web.Services;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -66,80 +63,34 @@ public static class AgendaEndpoints
     }
 
     private static async Task<IResult> CreateBookingAsync(
-        CreateBookingRequest request, HttpContext httpContext, ApplicationDbContext context,
-        UserManager<BarberAccount> users, BusinessSchedule schedule, TimeProvider clock,
-        BookingAbuseGuard abuseGuard, CancellationToken cancellationToken)
+        CreateBookingRequest request, CreateBooking booking, CancellationToken cancellationToken)
     {
-        var name = request.CustomerName?.Trim();
-        var whatsApp = BookingAbuseGuard.NormalizeWhatsApp(request.WhatsApp);
-        if (whatsApp is null)
+        var result = await booking.ExecuteAsync(request.BarberId, request.ServiceId, request.StartLocal,
+            request.CustomerName, request.WhatsApp, cancellationToken);
+        return result switch
         {
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["whatsApp"] = ["Informe um WhatsApp brasileiro válido com DDD."] });
-        }
-        if (string.IsNullOrWhiteSpace(name) || name.Length > 120 ||
-            !DateTime.TryParseExact(request.StartLocal, "yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.None, out var localStart))
-        {
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["request"] = ["Dados da reserva inválidos."] });
-        }
-        localStart = DateTime.SpecifyKind(localStart, DateTimeKind.Unspecified);
+            { Status: BookingStatus.Created, Receipt: { } receipt } =>
+                TypedResults.Created($"/api/agenda/bookings/{receipt.Id}", new BookingCreatedResponse(
+                    receipt.Id, receipt.BarberName, receipt.ServiceName,
+                    receipt.StartLocal.ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture),
+                    receipt.EndLocal.ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture))),
+            { Status: BookingStatus.InvalidPhone } => Invalid("whatsApp", "Informe um WhatsApp brasileiro válido com DDD."),
+            { Status: BookingStatus.InvalidRequest } => Invalid("request", "Dados da reserva inválidos."),
+            { Status: BookingStatus.InvalidTime } => Invalid("startLocal", "O horário não está disponível para agendamento."),
+            { Status: BookingStatus.Unavailable } => TypedResults.NotFound(new ApiErrorResponse("booking_unavailable")),
+            { Status: BookingStatus.Conflict } => TypedResults.Conflict(new ApiErrorResponse("slot_unavailable")),
+            { Status: BookingStatus.RateLimited } => RateLimited("booking_rate_limited"),
+            { Status: BookingStatus.QuotaExceeded } => RateLimited("booking_quota_exceeded"),
+            _ => throw new InvalidOperationException("Unexpected booking result.")
+        };
 
-        var barber = await users.FindByIdAsync(request.BarberId.ToString());
-        var service = await context.CatalogServices.SingleOrDefaultAsync(item => item.Id == request.ServiceId && item.IsActive, cancellationToken);
-        if (barber is null || !barber.IsBookable || !await users.IsInRoleAsync(barber, AccessRoles.Barber) || service is null)
-        {
-            return TypedResults.NotFound(new ApiErrorResponse("booking_unavailable"));
-        }
-        if (!schedule.IsValidBookingStart(localStart, service.DurationMinutes))
-        {
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["startLocal"] = ["O horário não está disponível para agendamento."] });
-        }
-        if (!abuseGuard.TryRecordPhoneAttempt(whatsApp, clock.GetUtcNow()))
-        {
-            return TypedResults.Json(new ApiErrorResponse("booking_rate_limited"), statusCode: StatusCodes.Status429TooManyRequests);
-        }
+        static IResult Invalid(string field, string message) =>
+            TypedResults.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
 
-        var startUtc = schedule.ToUtc(localStart);
-        var endUtc = startUtc.AddMinutes(service.DurationMinutes);
-        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-        try
-        {
-            var lockId = abuseGuard.GetPhoneLockId(whatsApp);
-            await context.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({lockId})", cancellationToken);
-            if (!schedule.IsValidBookingStart(localStart, service.DurationMinutes))
-            {
-                await transaction.RollbackAsync(cancellationToken);
-                return TypedResults.Conflict(new ApiErrorResponse("slot_unavailable"));
-            }
-            var activeForPhone = await context.BookingContacts
-                .Where(contact => contact.WhatsApp == whatsApp && contact.Occupancy.ReleasedAtUtc == null && contact.Occupancy.EndUtc > clock.GetUtcNow())
-                .CountAsync(cancellationToken);
-            if (activeForPhone >= 3)
-            {
-                await transaction.RollbackAsync(cancellationToken);
-                return TypedResults.Json(new ApiErrorResponse("booking_quota_exceeded"), statusCode: StatusCodes.Status429TooManyRequests);
-            }
-
-            var occupancy = AgendaOccupancy.CreateBooking(barber.Id, startUtc, endUtc, service.Id, service.Name,
-                service.DurationMinutes, service.PriceInCents, name, whatsApp);
-            context.AgendaOccupancies.Add(occupancy);
-            await context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return TypedResults.Created($"/api/agenda/bookings/{occupancy.Id}", new BookingCreatedResponse(
-                occupancy.Id, barber.DisplayName, service.Name,
-                schedule.ToLocal(startUtc).ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture),
-                schedule.ToLocal(endUtc).ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture)));
-        }
-        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation })
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            return TypedResults.Conflict(new ApiErrorResponse("slot_unavailable"));
-        }
-        finally
-        {
-            await transaction.DisposeAsync();
-        }
+        static IResult RateLimited(string code) =>
+            TypedResults.Json(new ApiErrorResponse(code), statusCode: StatusCodes.Status429TooManyRequests);
     }
+
 
     private static async Task<IResult> GetOwnAgendaAsync(
         DateOnly date, HttpContext httpContext, ApplicationDbContext context, BusinessSchedule schedule,
@@ -246,57 +197,4 @@ public static class AgendaEndpoints
     public sealed record BlockResponse(Guid Id, DateTimeOffset StartUtc, DateTimeOffset EndUtc);
     public sealed record OwnAgendaItemResponse(Guid Id, string Kind, DateTimeOffset StartUtc, DateTimeOffset EndUtc,
         string? ServiceName, string? CustomerName, string? WhatsApp, DateTimeOffset? ReleasedAtUtc);
-}
-
-public sealed class BookingAbuseGuard
-{
-    private static readonly Regex BrazilianPhone = new(
-        @"\A(?:\+?55|0)?([1-9][0-9](?:[2-5][0-9]{7}|9[0-9]{8}))\z",
-        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
-    private readonly byte[] _key = RandomNumberGenerator.GetBytes(32);
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, AttemptWindow> _attempts = new();
-    private readonly object _attemptGate = new();
-
-    public bool TryRecordPhoneAttempt(string phone, DateTimeOffset now)
-    {
-        var key = GetPhoneKey(phone);
-        lock (_attemptGate)
-        {
-            foreach (var expired in _attempts.Where(pair => now - pair.Value.StartedAt >= TimeSpan.FromMinutes(10)).Select(pair => pair.Key).ToArray())
-            {
-                _attempts.TryRemove(expired, out _);
-            }
-
-            if (!_attempts.ContainsKey(key) && _attempts.Count >= 10_000)
-            {
-                return false;
-            }
-
-            var window = _attempts.AddOrUpdate(key, _ => new AttemptWindow(now, 1), (_, old) => new AttemptWindow(old.StartedAt, old.Count + 1));
-            return window.Count <= 5;
-        }
-    }
-
-    public long GetPhoneLockId(string phone)
-    {
-        var hash = HMACSHA256.HashData(_key, Encoding.UTF8.GetBytes(phone));
-        return System.Buffers.Binary.BinaryPrimitives.ReadInt64BigEndian(hash);
-    }
-
-    private string GetPhoneKey(string phone) => Convert.ToHexString(HMACSHA256.HashData(_key, Encoding.UTF8.GetBytes(phone)));
-
-    public static string? NormalizeWhatsApp(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value) || value.Length > 64)
-        {
-            return null;
-        }
-
-        var compact = new string(value.Where(character => !char.IsWhiteSpace(character) &&
-            character is not ('(' or ')' or '-' or '.')).ToArray());
-        var match = BrazilianPhone.Match(compact);
-        return match.Success ? "55" + match.Groups[1].Value : null;
-    }
-
-    private sealed record AttemptWindow(DateTimeOffset StartedAt, int Count);
 }

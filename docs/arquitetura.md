@@ -42,7 +42,10 @@
 - `POST /api/agenda/bookings` cria uma reserva anônima com nome e WhatsApp. O contato fica em `BookingContacts`; a resposta pública contém apenas a referência, barbeiro, serviço e horário.
 - `GET /api/agenda/me` lista as ocupações da data para o barbeiro autenticado. `POST /api/agenda/me/blocks`, `DELETE /api/agenda/me/blocks/{id}` e `POST /api/agenda/me/bookings/{id}/cancel` operam somente na agenda do ID autenticado.
 - Reservas e bloqueios usam `AgendaOccupancies`. A migration instala `btree_gist` e uma exclusion constraint com intervalos semiabertos `[início, fim)`, por barbeiro, para permitir horários adjacentes e recusar conflito mesmo em requisições simultâneas.
-- A reserva é a única operação pública com limite de taxa por IP e WhatsApp. Uma trava advisory do PostgreSQL serializa a checagem do máximo de três reservas ativas por telefone. O limite por telefone usa HMAC efêmero em memória; reiniciar o processo reinicia a janela de tentativas.
+- O caso de uso `CreateBooking` valida a reserva e coordena a transação. O endpoint converte o resultado em uma resposta HTTP.
+- O PostgreSQL calcula uma chave de trava por número normalizado, compartilhada por todas as instâncias conectadas ao mesmo banco. A transação conta as reservas ativas depois de adquirir a trava e antes de inserir uma nova.
+- Os limites de tentativas por IP e WhatsApp são por processo e reiniciam com ele. A chave HMAC efêmera serve apenas ao contador em memória por WhatsApp.
+- Em execução local, o limite por IP usa o endereço da conexão direta. Para rodar atrás de um proxy reverso, configure cabeçalhos encaminhados com a lista explícita de proxies confiáveis antes do limitador. Distribuir os limites de tentativas exige armazenamento compartilhado.
 - O serviço `BookingContactRetentionService` apaga contato pessoal vencido na inicialização e a cada 24 horas. O período é contado desde o fim da reserva ou desde o cancelamento.
 - Não há consulta por ID para cliente, cancelamento de cliente nem remarcação nesta versão.
 

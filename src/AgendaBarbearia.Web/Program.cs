@@ -26,6 +26,7 @@ if (builder.Environment.IsDevelopment())
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<BusinessSchedule>();
 builder.Services.AddSingleton<BookingAbuseGuard>();
+builder.Services.AddScoped<CreateBooking>();
 builder.Services.AddSingleton<BookingContactRetentionService>();
 builder.Services.AddHostedService(services => services.GetRequiredService<BookingContactRetentionService>());
 builder.Services.AddRateLimiter(options =>
