@@ -49,7 +49,7 @@ public class IdentityMigrationTests
             context.Users.Add(barber);
             await context.SaveChangesAsync();
 
-            var persistedBarber = await context.Users.SingleAsync(user => user.Id == barber.Id);
+            var persistedBarber = await context.Users.AsNoTracking().SingleAsync(user => user.Id == barber.Id);
             Assert.Equal("Barbeiro de Teste", persistedBarber.DisplayName);
             Assert.True(persistedBarber.IsBookable);
         }

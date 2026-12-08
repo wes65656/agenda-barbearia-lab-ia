@@ -20,4 +20,3 @@ O acesso de barbeiros é provisionado somente pelo comando local `provision-barb
 - Testes de integração criam um schema temporário, aplicam as mesmas migrations com `Database.Migrate()` e removem somente esse schema ao final.
 - O DbContext compartilhado reduz isolamento entre módulos; configurações e entidades continuam pertencendo aos módulos para manter limites claros.
 - A connection string do ambiente Development usa apenas o PostgreSQL local do Compose. Hospedagem e segredos de produção continuam fora do escopo.
-

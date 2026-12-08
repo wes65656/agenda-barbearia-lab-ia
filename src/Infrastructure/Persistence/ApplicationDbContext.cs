@@ -15,4 +15,3 @@ public sealed class ApplicationDbContext(
         builder.ApplyConfigurationsFromAssembly(typeof(BarberAccount).Assembly);
     }
 }
-

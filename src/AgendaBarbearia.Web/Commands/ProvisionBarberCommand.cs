@@ -1,5 +1,7 @@
 using AgendaBarbearia.Acesso;
+using AgendaBarbearia.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace AgendaBarbearia.Web.Commands;
 
@@ -42,6 +44,8 @@ public static class ProvisionBarberCommand
         }
 
         await using var scope = services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await using var transaction = await dbContext.Database.BeginTransactionAsync();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<BarberAccount>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
 
@@ -73,11 +77,11 @@ public static class ProvisionBarberCommand
         var assignmentResult = await userManager.AddToRoleAsync(account, BarberRole);
         if (!assignmentResult.Succeeded)
         {
-            await userManager.DeleteAsync(account);
             WriteErrors(assignmentResult.Errors);
             return 1;
         }
 
+        await transaction.CommitAsync();
         Console.WriteLine("Conta de barbeiro criada.");
         return 0;
     }
