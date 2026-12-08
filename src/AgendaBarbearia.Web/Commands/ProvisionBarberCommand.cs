@@ -9,11 +9,18 @@ public static class ProvisionBarberCommand
 {
     public static async Task<int> RunAsync(IServiceProvider services, string role = AccessRoles.Barber)
     {
-        Console.Write("Nome de exibição do barbeiro: ");
+        var accountType = role == AccessRoles.ShopAdmin ? "administrador" : "barbeiro";
+        Console.Write($"Nome de exibição do {accountType}: ");
         var displayName = Console.ReadLine()?.Trim();
         if (string.IsNullOrWhiteSpace(displayName))
         {
             Console.Error.WriteLine("O nome de exibição é obrigatório.");
+            return 1;
+        }
+
+        if (displayName.Length > 120)
+        {
+            Console.Error.WriteLine("O nome de exibição deve ter no máximo 120 caracteres.");
             return 1;
         }
 

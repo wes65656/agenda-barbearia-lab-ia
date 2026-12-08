@@ -55,3 +55,4 @@
 - Ruling: lockout após 5 senhas incorretas por 15 minutos — protege login sem provedor de MFA — custo: administrador pode precisar esperar após erro repetido.
 - Ruling: o host HTTP de teste substitui diretamente os `DbContextOptions` com schema único — variável de ambiente pode prevalecer sobre configuração em memória e direcionar o teste ao banco local compartilhado — custo: o teste fica acoplado ao registration type `ApplicationDbContext`.
 - Ruling: um filtro endpoint valida antiforgery para todo método de mutação em `/api` — os endpoints JSON com cookie precisam validação explícita e a cobertura central evita esquecer rotas futuras — custo: webhooks ou clientes não-browser terão de optar por uma autenticação sem cookie/isolamento explícito.
+- Review note (minor): o perfil da sessão inclui roles para a interface futura conseguir decidir quais ações mostrar; isso não concede acesso, pois as rotas verificam a role novamente no servidor.
