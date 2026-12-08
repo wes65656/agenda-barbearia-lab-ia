@@ -8,7 +8,7 @@ Permitir consultar disponibilidade e marcar serviços com profissionais da barbe
 
 ## Estado do projeto
 
-O repositório contém o esqueleto da aplicação. As funcionalidades de negócio ainda não foram implementadas.
+O backend já tem persistência e Identity. A API pública de catálogo, a manutenção administrativa dos serviços e a sessão do barbeiro estão disponíveis. Agenda e interface visual ainda serão implementadas.
 
 ## Stack definida
 
@@ -49,18 +49,33 @@ dotnet build AgendaBarbearia.sln
 dotnet run --project src/AgendaBarbearia.Web
 ```
 
-Em outro terminal, execute os testes com `dotnet test AgendaBarbearia.sln`. A atualização do banco com `dotnet ef database update` fica disponível depois que o modelo e a primeira migração forem criados.
+Em outro terminal, execute os testes com `dotnet test AgendaBarbearia.sln`. Para atualizar o banco local, use:
+
+```powershell
+dotnet ef database update --project src/Infrastructure/AgendaBarbearia.Infrastructure.csproj --startup-project src/AgendaBarbearia.Web/AgendaBarbearia.Web.csproj
+```
 
 Para parar o PostgreSQL local: `docker compose down`.
 
 
-## Preparar o banco e criar uma conta de barbeiro
+## Preparar o banco e provisionar contas
 
 Depois de subir o PostgreSQL e restaurar as ferramentas locais, aplique as migrations:
 
 ```powershell
 dotnet ef database update --project src/Infrastructure/AgendaBarbearia.Infrastructure.csproj --startup-project src/AgendaBarbearia.Web/AgendaBarbearia.Web.csproj
 dotnet run --project src/AgendaBarbearia.Web -- provision-barber
+dotnet run --project src/AgendaBarbearia.Web -- provision-shop-admin
 ```
 
-O comando solicita nome e e-mail e lê a senha sem exibi-la na tela. Não há cadastro público de barbeiros.
+Os comandos solicitam nome e e-mail e leem a senha sem exibi-la na tela. Não há cadastro público de barbeiros nem de administradores.
+
+## Contratos HTTP disponíveis
+
+- `GET /api/catalog/services`: serviços ativos, com duração em minutos e `priceInCents` (nulo enquanto o preço não foi definido).
+- `GET /api/catalog/barbers`: barbeiros bookable, retornando apenas `id` e `displayName`.
+- `GET /api/auth/antiforgery`: prepara o cookie antiforgery e retorna `requestToken`.
+- `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`: sessão por cookie Identity.
+- `GET|POST /api/admin/catalog/services` e `PUT /api/admin/catalog/services/{id}`: gestão do catálogo, exclusiva da role `ShopAdmin`.
+
+Operações `POST` e `PUT` em `/api` usam o cookie Identity e requerem o valor `requestToken` no cabeçalho `X-CSRF-TOKEN`. Gere um token novo depois do login antes de enviar mutações. A conta ShopAdmin é provisionada pelo comando local acima; barbeiros comuns não podem alterar o catálogo.

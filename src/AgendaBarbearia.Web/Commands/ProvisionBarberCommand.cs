@@ -7,9 +7,7 @@ namespace AgendaBarbearia.Web.Commands;
 
 public static class ProvisionBarberCommand
 {
-    private const string BarberRole = "Barber";
-
-    public static async Task<int> RunAsync(IServiceProvider services)
+    public static async Task<int> RunAsync(IServiceProvider services, string role = AccessRoles.Barber)
     {
         Console.Write("Nome de exibição do barbeiro: ");
         var displayName = Console.ReadLine()?.Trim();
@@ -49,9 +47,9 @@ public static class ProvisionBarberCommand
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<BarberAccount>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
 
-        if (!await roleManager.RoleExistsAsync(BarberRole))
+        if (!await roleManager.RoleExistsAsync(role))
         {
-            var roleResult = await roleManager.CreateAsync(new IdentityRole<Guid>(BarberRole));
+            var roleResult = await roleManager.CreateAsync(new IdentityRole<Guid>(role));
             if (!roleResult.Succeeded)
             {
                 WriteErrors(roleResult.Errors);
@@ -74,7 +72,7 @@ public static class ProvisionBarberCommand
             return 1;
         }
 
-        var assignmentResult = await userManager.AddToRoleAsync(account, BarberRole);
+        var assignmentResult = await userManager.AddToRoleAsync(account, role);
         if (!assignmentResult.Succeeded)
         {
             WriteErrors(assignmentResult.Errors);
@@ -82,7 +80,7 @@ public static class ProvisionBarberCommand
         }
 
         await transaction.CommitAsync();
-        Console.WriteLine("Conta de barbeiro criada.");
+        Console.WriteLine($"Conta criada na função {role}.");
         return 0;
     }
 
