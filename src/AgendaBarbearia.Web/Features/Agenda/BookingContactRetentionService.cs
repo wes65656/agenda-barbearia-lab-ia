@@ -1,7 +1,7 @@
 using AgendaBarbearia.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgendaBarbearia.Web.Services;
+namespace AgendaBarbearia.Web.Features.Agenda;
 
 public sealed class BookingContactRetentionService(IServiceScopeFactory scopeFactory, TimeProvider timeProvider, ILogger<BookingContactRetentionService> logger) : BackgroundService
 {

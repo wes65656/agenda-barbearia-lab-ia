@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace AgendaBarbearia.Web.Services;
+namespace AgendaBarbearia.Web.Features.Agenda;
 
 internal sealed class CreateBooking(
     ApplicationDbContext context,

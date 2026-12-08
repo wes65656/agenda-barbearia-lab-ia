@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace AgendaBarbearia.Tests;
+namespace AgendaBarbearia.Tests.Agenda;
 
 public sealed class AgendaOccupancyConstraintTests
 {

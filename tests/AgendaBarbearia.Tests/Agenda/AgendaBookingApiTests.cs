@@ -8,7 +8,7 @@ using AgendaBarbearia.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AgendaBarbearia.Tests;
+namespace AgendaBarbearia.Tests.Agenda;
 
 public sealed class AgendaBookingApiTests
 {
