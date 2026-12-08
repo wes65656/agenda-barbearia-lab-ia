@@ -4,7 +4,7 @@ using AgendaBarbearia.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AgendaBarbearia.Tests;
+namespace AgendaBarbearia.Tests.Catalogo;
 
 public sealed class CatalogApiTests
 {

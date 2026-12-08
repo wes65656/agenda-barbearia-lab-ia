@@ -30,6 +30,7 @@
 
 ## API de catálogo e acesso
 
+- As rotas públicas e administrativas de serviços ficam juntas em `src/AgendaBarbearia.Web/Features/Catalogo`. Os testes de regras, API e migração ficam em `tests/AgendaBarbearia.Tests/Catalogo`.
 - O host Web publica `GET /api/catalog/services` e `GET /api/catalog/barbers` sem autenticação. DTOs públicos são explícitos e não incluem e-mail ou nome de usuário.
 - A gestão administrativa do catálogo e as operações de sessão usam JSON e cookies Identity. A role `ShopAdmin` controla a gestão de serviços.
 - Todos os métodos HTTP de mutação sob `/api` passam por validação antiforgery com o cabeçalho `X-CSRF-TOKEN`; o token é obtido por `GET /api/auth/antiforgery`.

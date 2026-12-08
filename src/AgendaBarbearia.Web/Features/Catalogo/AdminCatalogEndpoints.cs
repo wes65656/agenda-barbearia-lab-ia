@@ -5,7 +5,7 @@ using AgendaBarbearia.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgendaBarbearia.Web.Endpoints;
+namespace AgendaBarbearia.Web.Features.Catalogo;
 
 public static class AdminCatalogEndpoints
 {
