@@ -1,4 +1,5 @@
 using System.Net;
+using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AgendaBarbearia.Agenda;
@@ -148,6 +149,60 @@ public sealed class AgendaBookingApiTests
         using var response = await SendBookingAsync(host.Client, token, barber.Id,
             BusinessSchedule.CandidateStarts(NextBookableDate()).First(), "0000000000");
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Booking_quota_serializes_requests_from_two_app_hosts_in_postgres()
+    {
+        await using var host = await PostgresApiHost.StartAsync();
+        await using var replica = host.Factory.WithWebHostBuilder(_ => { });
+        using var otherClient = replica.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost")
+        });
+        var barber = await host.CreateAccountAsync("Barber", "quota@example.test", "Barber");
+        var starts = BusinessSchedule.CandidateStarts(NextBookableDate()).Take(4).ToArray();
+        const string phone = "5582999991111";
+        var firstToken = await host.GetAntiforgeryRequestTokenAsync();
+        var otherToken = await GetAntiforgeryTokenAsync(otherClient);
+        for (var i = 0; i < 2; i++)
+        {
+            using var seeded = await SendBookingAsync(host.Client, firstToken, barber.Id, starts[i], phone);
+            Assert.Equal(HttpStatusCode.Created, seeded.StatusCode);
+        }
+
+        await using var scope = host.Factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended('agenda.booking.quota:' || {phone}, 0))");
+
+        var first = SendBookingAsync(host.Client, firstToken, barber.Id, starts[2], phone);
+        var second = SendBookingAsync(otherClient, otherToken, barber.Id, starts[3], "+55 (82) 99999-1111");
+        var elapsed = Stopwatch.StartNew();
+        var waiting = 0;
+        while (!first.IsCompleted && !second.IsCompleted && elapsed.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            waiting = await context.Database.SqlQueryRaw<int>("""
+                SELECT count(DISTINCT pid)::int AS "Value"
+                FROM pg_locks
+                WHERE locktype = 'advisory' AND NOT granted
+                  AND pg_backend_pid() = ANY(pg_blocking_pids(pid))
+                """).SingleAsync();
+            if (waiting == 2) break;
+            await Task.Delay(50);
+        }
+
+        await transaction.CommitAsync();
+        using var firstResponse = await first;
+        using var secondResponse = await second;
+        Assert.Equal(2, waiting);
+        Assert.Equal(
+            new[] { HttpStatusCode.Created, HttpStatusCode.TooManyRequests },
+            new[] { firstResponse.StatusCode, secondResponse.StatusCode }.Order());
+        var rejected = firstResponse.StatusCode == HttpStatusCode.TooManyRequests ? firstResponse : secondResponse;
+        using var error = JsonDocument.Parse(await rejected.Content.ReadAsStringAsync());
+        Assert.Equal("booking_quota_exceeded", error.RootElement.GetProperty("error").GetString());
     }
 
     [Fact]
