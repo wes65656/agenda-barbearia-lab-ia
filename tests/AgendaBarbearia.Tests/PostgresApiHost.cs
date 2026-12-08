@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -15,6 +16,7 @@ namespace AgendaBarbearia.Tests;
 
 internal sealed class PostgresApiHost : IAsyncDisposable
 {
+    private static readonly SemaphoreSlim MigrationLock = new(1, 1);
     private readonly string _schema;
     private readonly string _adminConnectionString;
 
@@ -52,6 +54,8 @@ internal sealed class PostgresApiHost : IAsyncDisposable
             SearchPath = schema
         }.ConnectionString;
         var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.ConfigureLogging(logging => logging.ClearProviders());
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<ApplicationDbContext>();
@@ -59,20 +63,34 @@ internal sealed class PostgresApiHost : IAsyncDisposable
                 services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(
                     isolatedConnectionString,
                     npgsql => npgsql.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.GetName().Name)));
-            }));
+            });
+        });
         var host = new PostgresApiHost(factory, schema, adminConnectionString);
 
         try
         {
             await using var scope = factory.Services.CreateAsyncScope();
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            await context.Database.MigrateAsync();
+            await MigrateAsync(context);
             return host;
         }
         catch
         {
             await host.DisposeAsync();
             throw;
+        }
+    }
+
+    public static async Task MigrateAsync(ApplicationDbContext context)
+    {
+        await MigrationLock.WaitAsync();
+        try
+        {
+            await context.Database.MigrateAsync();
+        }
+        finally
+        {
+            MigrationLock.Release();
         }
     }
 

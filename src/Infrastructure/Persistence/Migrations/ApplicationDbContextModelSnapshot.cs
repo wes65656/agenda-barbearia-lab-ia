@@ -97,6 +97,83 @@ namespace AgendaBarbearia.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("AgendaBarbearia.Agenda.AgendaOccupancy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BarberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("EndUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset?>("ReleasedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ServiceDurationMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ServiceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ServiceName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("ServicePriceInCents")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("StartUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BarberId", "StartUtc");
+
+                    b.ToTable("AgendaOccupancies", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AgendaOccupancies_Interval", "\"EndUtc\" > \"StartUtc\"");
+
+                            t.HasCheckConstraint("CK_AgendaOccupancies_Kind", "\"Kind\" IN ('Booking', 'Block')");
+
+                            t.HasCheckConstraint("CK_AgendaOccupancies_KindFields", "(\"Kind\" = 'Booking' AND \"ServiceId\" IS NOT NULL AND \"ServiceName\" IS NOT NULL AND \"ServiceDurationMinutes\" IS NOT NULL AND \"ServiceDurationMinutes\" > 0 AND (\"ServicePriceInCents\" IS NULL OR \"ServicePriceInCents\" >= 0)) OR (\"Kind\" = 'Block' AND \"ServiceId\" IS NULL AND \"ServiceName\" IS NULL AND \"ServiceDurationMinutes\" IS NULL AND \"ServicePriceInCents\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_AgendaOccupancies_ServiceDuration", "\"ServiceDurationMinutes\" IS NULL OR (\"ServiceDurationMinutes\" > 0 AND \"ServiceDurationMinutes\" % 30 = 0)");
+                        });
+                });
+
+            modelBuilder.Entity("AgendaBarbearia.Agenda.BookingContact", b =>
+                {
+                    b.Property<Guid>("OccupancyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("WhatsApp")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)");
+
+                    b.HasKey("OccupancyId");
+
+                    b.HasIndex("WhatsApp");
+
+                    b.ToTable("BookingContacts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_BookingContacts_WhatsAppDigits", "\"WhatsApp\" ~ '^[0-9]{10,13}$'");
+                        });
+                });
+
             modelBuilder.Entity("AgendaBarbearia.Catalogo.CatalogService", b =>
                 {
                     b.Property<Guid>("Id")
@@ -296,6 +373,26 @@ namespace AgendaBarbearia.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("AgendaBarbearia.Agenda.AgendaOccupancy", b =>
+                {
+                    b.HasOne("AgendaBarbearia.Acesso.BarberAccount", null)
+                        .WithMany()
+                        .HasForeignKey("BarberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AgendaBarbearia.Agenda.BookingContact", b =>
+                {
+                    b.HasOne("AgendaBarbearia.Agenda.AgendaOccupancy", "Occupancy")
+                        .WithOne("Contact")
+                        .HasForeignKey("AgendaBarbearia.Agenda.BookingContact", "OccupancyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Occupancy");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -345,6 +442,11 @@ namespace AgendaBarbearia.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("AgendaBarbearia.Agenda.AgendaOccupancy", b =>
+                {
+                    b.Navigation("Contact");
                 });
 #pragma warning restore 612, 618
         }

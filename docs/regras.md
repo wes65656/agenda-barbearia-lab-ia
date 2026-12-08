@@ -14,7 +14,7 @@ Este documento registra o comportamento esperado do produto. Mudanças de regra 
 - Os horários de início são oferecidos em intervalos de 30 minutos.
 - O expediente é de terça-feira a sábado, das 9h às 18h, com pausa para almoço das 12h às 13h.
 - A duração do serviço determina o intervalo ocupado; o agendamento deve caber integralmente no expediente e não pode atravessar o almoço.
-- Só é possível agendar para os próximos 30 dias, e nunca para um horário no passado.
+- Só é possível agendar para um horário futuro até o limite inclusivo de 30 dias a partir do momento atual no fuso do negócio.
 - O fuso horário do negócio é `America/Maceio`; datas e horários são gravados no banco em UTC.
 - Não pode haver dois agendamentos ativos sobrepostos para o mesmo profissional.
 - Reservas e bloqueios de agenda compartilham a mesma tabela de ocupações e a mesma proteção contra sobreposição.
@@ -23,6 +23,9 @@ Este documento registra o comportamento esperado do produto. Mudanças de regra 
 - Horários oferecidos precisam respeitar o expediente, as folgas e os bloqueios cadastrados.
 - Um agendamento só é confirmado depois que o sistema valida e grava a reserva com sucesso.
 - Nesta versão, somente o barbeiro pode cancelar um agendamento, pelo painel; o cancelamento libera o intervalo para novos agendamentos.
+- O limite é de até três reservas futuras ativas por WhatsApp. São permitidas até cinco tentativas por WhatsApp em dez minutos e dez tentativas por endereço IP em cinco minutos.
+- O nome e o WhatsApp são usados para administrar a reserva e ficam acessíveis somente ao barbeiro daquela agenda. Não podem ser incluídos em logs ou respostas públicas.
+- Nome e WhatsApp são apagados 90 dias após o término da reserva ou, se cancelada, 90 dias após o cancelamento. O registro operacional e o snapshot do serviço permanecem sem esses dados pessoais.
 
 ## Acesso do barbeiro
 

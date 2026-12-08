@@ -33,7 +33,7 @@ public class IdentityMigrationTests
                 .Options;
 
             await using var context = new ApplicationDbContext(options);
-            await context.Database.MigrateAsync();
+            await PostgresApiHost.MigrateAsync(context);
             Assert.Equal(0, await context.Users.CountAsync());
             Assert.Equal(0, await context.Roles.CountAsync());
 

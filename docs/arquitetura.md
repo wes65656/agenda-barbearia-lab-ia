@@ -36,6 +36,16 @@
 - Login usa resposta genérica para credenciais inválidas e lockout de 5 tentativas por 15 minutos. Os cookies de autenticação são HttpOnly, Secure e SameSite Lax.
 - As rotas disponíveis e o fluxo local de provisionamento estão documentados no README.
 
+## API da agenda
+
+- `GET /api/agenda/availability` recebe barbeiro, serviço e data local; devolve somente inícios livres no fuso `America/Maceio`.
+- `POST /api/agenda/bookings` cria uma reserva anônima com nome e WhatsApp. O contato fica em `BookingContacts`; a resposta pública contém apenas a referência, barbeiro, serviço e horário.
+- `GET /api/agenda/me` lista as ocupações da data para o barbeiro autenticado. `POST /api/agenda/me/blocks`, `DELETE /api/agenda/me/blocks/{id}` e `POST /api/agenda/me/bookings/{id}/cancel` operam somente na agenda do ID autenticado.
+- Reservas e bloqueios usam `AgendaOccupancies`. A migration instala `btree_gist` e uma exclusion constraint com intervalos semiabertos `[início, fim)`, por barbeiro, para permitir horários adjacentes e recusar conflito mesmo em requisições simultâneas.
+- A reserva é a única operação pública com limite de taxa por IP e WhatsApp. Uma trava advisory do PostgreSQL serializa a checagem do máximo de três reservas ativas por telefone. O limite por telefone usa HMAC efêmero em memória; reiniciar o processo reinicia a janela de tentativas.
+- O serviço `BookingContactRetentionService` apaga contato pessoal vencido na inicialização e a cada 24 horas. O período é contado desde o fim da reserva ou desde o cancelamento.
+- Não há consulta por ID para cliente, cancelamento de cliente nem remarcação nesta versão.
+
 ## Limites importantes
 
 - Regras de disponibilidade, conflitos e autorização devem ser validadas no servidor e, quando aplicável, reforçadas no banco de dados.
