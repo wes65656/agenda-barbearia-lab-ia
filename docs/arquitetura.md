@@ -28,11 +28,16 @@
 - **Agenda:** expediente, disponibilidade, bloqueios e agendamentos.
 - **Acesso:** autenticação por cookie com ASP.NET Core Identity, role `Barber` para profissionais e role separada `ShopAdmin` para catálogo.
 
-## API de catálogo e acesso
+## API de catálogo
 
 - As rotas públicas e administrativas de serviços ficam juntas em `src/AgendaBarbearia.Web/Features/Catalogo`. Os testes de regras, API e migração ficam em `tests/AgendaBarbearia.Tests/Catalogo`.
 - O host Web publica `GET /api/catalog/services` e `GET /api/catalog/barbers` sem autenticação. DTOs públicos são explícitos e não incluem e-mail ou nome de usuário.
-- A gestão administrativa do catálogo e as operações de sessão usam JSON e cookies Identity. A role `ShopAdmin` controla a gestão de serviços.
+- A gestão administrativa do catálogo usa JSON e cookies Identity. A role `ShopAdmin` controla a gestão de serviços.
+
+## API de acesso
+
+- As rotas de login, sessão e saída e o comando de criação de contas ficam em `src/AgendaBarbearia.Web/Features/Acesso`. Os testes da API e da migração do Identity ficam em `tests/AgendaBarbearia.Tests/Acesso`.
+- As operações de sessão usam JSON e cookies Identity.
 - Todos os métodos HTTP de mutação sob `/api` passam por validação antiforgery com o cabeçalho `X-CSRF-TOKEN`; o token é obtido por `GET /api/auth/antiforgery`.
 - Login usa resposta genérica para credenciais inválidas e lockout de 5 tentativas por 15 minutos. Os cookies de autenticação são HttpOnly, Secure e SameSite Lax.
 - As rotas disponíveis e o fluxo local de provisionamento estão documentados no README.

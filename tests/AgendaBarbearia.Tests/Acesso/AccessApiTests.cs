@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace AgendaBarbearia.Tests;
+namespace AgendaBarbearia.Tests.Acesso;
 
 public sealed class AccessApiTests
 {

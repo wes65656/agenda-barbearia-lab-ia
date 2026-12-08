@@ -3,7 +3,7 @@ using AgendaBarbearia.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace AgendaBarbearia.Web.Commands;
+namespace AgendaBarbearia.Web.Features.Acesso;
 
 public static class ProvisionBarberCommand
 {
