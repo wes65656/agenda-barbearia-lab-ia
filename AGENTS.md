@@ -17,6 +17,7 @@
 - Se não conseguir rodar os testes, diga isso no PR.
 - Não apague testes nem mude o CI para passar.
 - Dúvida sobre regra: pergunte.
+- Antes de concluir um PR com mudanças de código, delegue a revisão do diff ao `barbearia-reviewer`. Use o `barbearia-qa` para mudanças que afetem comportamento, dados ou integração entre tela e API. O agente principal acompanha os achados e decide o merge conforme os checks do PR.
 - Revise cada PR e, se os checks obrigatórios passarem e não houver problemas pendentes, aprove e faça o merge na `main`.
 - Se encontrar falha ou risco material, não faça merge; explique o bloqueio ao usuário.
 
