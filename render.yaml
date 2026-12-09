@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: agenda-barbearia-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Demo__Enabled
+        value: "true"
+      - key: Demo__RenderIngress
+        value: "true"
+      - key: ConnectionStrings__Default
+        sync: false

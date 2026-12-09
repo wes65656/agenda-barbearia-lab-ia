@@ -18,7 +18,7 @@ O site permite consultar horários e reservar sem conta. A área da equipe tem l
 - ASP.NET Core Identity com autenticação por cookie para o barbeiro.
 - xUnit para testes e GitHub Actions para CI.
 - Monólito modular com os módulos Catálogo, Agenda e Acesso.
-- Execução local por enquanto; sem hospedagem ou preparação de deploy.
+- Execução local para desenvolvimento e opção de demonstração pública em ambiente separado.
 - Codex, executado na máquina local, como ferramenta de desenvolvimento; as instruções do agente ficam em `AGENTS.md`.
 - Sem recursos de IA para clientes na primeira versão.
 
@@ -66,6 +66,16 @@ dotnet run --project src/AgendaBarbearia.Web -- provision-shop-admin
 ```
 
 Os comandos solicitam nome e e-mail e leem a senha sem exibi-la na tela. Não há cadastro público de barbeiros nem de administradores.
+
+## Demonstração pública
+
+O Blueprint em `render.yaml` cria somente um serviço Web Docker no plano **Free** do Render. O PostgreSQL 17 fica num projeto Free separado no Neon. Use o endereço HTTPS `onrender.com` e apenas dados fictícios.
+
+1. Crie um projeto Neon exclusivo para a demonstração. Use a conexão direta do projeto com TLS para as migrações.
+2. Forneça a conexão Npgsql a `ConnectionStrings__Default` numa sessão local e rode os comandos de migração e provisionamento da seção anterior. Crie pelo menos um barbeiro fictício. Use `SSL Mode=VerifyFull` com o hostname do Neon e mantenha a senha fora do repositório.
+3. No Render, crie um Blueprint a partir deste repositório e informe a conexão Npgsql do banco da demo no campo secreto `ConnectionStrings__Default`. Confirme que a prévia inclui apenas o serviço Free. Aplique o Blueprint e abra o endereço HTTPS gerado.
+
+O container inicia em Production. O Render termina TLS e o ASP.NET escuta na porta interna 10000. O Render Free pode pausar o site quando ocioso. Se o processo reiniciar, a sessão pode precisar de novo login. Deposite dados de teste somente no banco da demo.
 
 ## Contratos HTTP disponíveis
 

@@ -1,0 +1,10 @@
+**
+!global.json
+!src/
+!src/**
+**/bin/
+**/obj/
+**/.env
+**/.env.*
+**/appsettings.*.local.json
+**/*.pfx

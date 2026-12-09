@@ -9,7 +9,7 @@
 - ASP.NET Core Identity com autenticação por cookie para o barbeiro.
 - xUnit para testes automatizados; GitHub Actions para CI.
 - Monólito modular, organizado nos módulos Catálogo, Agenda e Acesso.
-- Execução somente local nesta fase. Hospedagem e preparação de deploy estão fora do escopo atual.
+- Desenvolvimento local. A demonstração pública usa um serviço Docker dedicado e um PostgreSQL separado, conforme o README.
 - Codex, rodando na máquina local, é a ferramenta de desenvolvimento; suas instruções ficam em `AGENTS.md`.
 - A primeira versão do site não inclui funcionalidades de IA para clientes.
 
@@ -63,7 +63,7 @@
 - O caso de uso `CreateBooking` valida a reserva e coordena a transação. O endpoint converte o resultado em uma resposta HTTP.
 - O PostgreSQL calcula uma chave de trava por número normalizado, compartilhada por todas as instâncias conectadas ao mesmo banco. A transação conta as reservas ativas depois de adquirir a trava e antes de inserir uma nova.
 - Os limites de tentativas por IP e WhatsApp são por processo e reiniciam com ele. A chave HMAC efêmera serve apenas ao contador em memória por WhatsApp.
-- Em execução local, o limite por IP usa o endereço da conexão direta. Para rodar atrás de um proxy reverso, configure cabeçalhos encaminhados com a lista explícita de proxies confiáveis antes do limitador. Distribuir os limites de tentativas exige armazenamento compartilhado.
+- Em execução local, o limite por IP usa o endereço da conexão direta. O Blueprint público Free do Render habilita o uso de um único endereço válido do cabeçalho `CF-Connecting-IP`, definido pelo Cloudflare na entrada pública. Essa configuração depende de o serviço receber tráfego apenas por essa entrada. Para rodar atrás de um proxy reverso, configure cabeçalhos encaminhados com a lista explícita de proxies confiáveis antes do limitador. Distribuir os limites de tentativas exige armazenamento compartilhado.
 - O serviço `BookingContactRetentionService` apaga contato pessoal vencido na inicialização e a cada 24 horas. O período é contado desde o fim da reserva ou desde o cancelamento.
 - Não há consulta por ID para cliente, cancelamento de cliente nem remarcação nesta versão.
 
@@ -85,4 +85,4 @@ As decisões adotadas devem ser registradas individualmente em `docs/decisoes/`.
 - Cada módulo mantém suas entidades e configurações EF; o contexto as reúne na aplicação.
 - O módulo Acesso contém a conta `BarberAccount`, baseada em ASP.NET Core Identity com chave `Guid`.
 - Não existe cadastro público de barbeiros. A conta é criada pelo comando local documentado no README.
-- A string `Default` em `appsettings.Development.json` é somente para o Compose local. Não há configuração de hospedagem ou deploy.
+- A string `Default` em `appsettings.Development.json` é somente para o Compose local. A demonstração configura a própria conexão no ambiente de hospedagem.

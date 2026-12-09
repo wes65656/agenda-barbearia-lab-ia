@@ -15,7 +15,7 @@ if (builder.Environment.IsDevelopment())
     builder.Services.AddBarbeariaSwagger();
 }
 
-builder.Services.AddAgenda();
+builder.Services.AddAgenda(builder.Configuration);
 
 var app = builder.Build();
 

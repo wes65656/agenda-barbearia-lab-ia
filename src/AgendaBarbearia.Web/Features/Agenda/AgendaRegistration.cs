@@ -1,3 +1,4 @@
+using System.Net;
 using System.Threading.RateLimiting;
 using AgendaBarbearia.Agenda;
 using AgendaBarbearia.Agenda.Application;
@@ -8,7 +9,7 @@ internal static class AgendaRegistration
 {
     internal const string BookingIpPolicy = "booking-ip";
 
-    public static IServiceCollection AddAgenda(this IServiceCollection services)
+    public static IServiceCollection AddAgenda(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<BusinessSchedule>();
@@ -22,9 +23,10 @@ internal static class AgendaRegistration
         services.AddHostedService(provider => provider.GetRequiredService<BookingContactRetentionService>());
         services.AddRateLimiter(options =>
         {
+            var renderIngress = configuration.GetValue<bool>("Demo:RenderIngress");
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(BookingIpPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
-                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                GetClientAddress(context, renderIngress),
                 _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = 10,
@@ -35,5 +37,19 @@ internal static class AgendaRegistration
         });
 
         return services;
+    }
+
+    private static string GetClientAddress(HttpContext context, bool renderIngress)
+    {
+        // The public Render Free service has no private ingress. Cloudflare sets this header at the edge.
+        if (renderIngress &&
+            context.Request.Headers.TryGetValue("CF-Connecting-IP", out var header) &&
+            header.Count == 1 &&
+            IPAddress.TryParse(header[0], out var address))
+        {
+            return address.ToString();
+        }
+
+        return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
     }
 }

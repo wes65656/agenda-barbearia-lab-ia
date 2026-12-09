@@ -1,3 +1,5 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -23,6 +25,10 @@
         </nav>
     </header>
     <main id="conteudo">
+        @if (Configuration.GetValue<bool>("Demo:Enabled"))
+        {
+            <p class="page-shell py-2 mb-0">Demonstração. Use somente nomes e telefones fictícios.</p>
+        }
         @RenderBody()
     </main>
     <footer class="site-footer">
