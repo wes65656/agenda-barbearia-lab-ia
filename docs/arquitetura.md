@@ -19,6 +19,10 @@
 - `OpenApi/SwaggerConfiguration.cs` define o documento e a interface Swagger, habilitados no ambiente Development.
 - `Endpoints/ApiEndpoints.cs` reúne as rotas em `/api` e aplica o filtro antiforgery comum. Cada funcionalidade define as suas próprias rotas em `Features/`.
 
+## Interface da equipe
+
+- Em `src/AgendaBarbearia.Web/wwwroot/js`, `staff.js` coordena a página `Equipe.cshtml`. `staff-session.js` cuida da sessão, `staff-agenda.js` da agenda do barbeiro e `staff-catalog.js` da administração dos serviços.
+
 ## Banco e migrações
 
 - PostgreSQL é executado em Docker no desenvolvimento e nos testes de integração.
