@@ -9,6 +9,19 @@ namespace AgendaBarbearia.Web.Features.Catalogo;
 
 public static class AdminCatalogEndpoints
 {
+    private static readonly Expression<Func<CatalogService, AdminCatalogServiceResponse>> ServiceResponseProjection =
+        service => new AdminCatalogServiceResponse(
+            service.Id,
+            service.Name,
+            service.Description,
+            service.DurationMinutes,
+            service.PriceInCents,
+            service.DisplayOrder,
+            service.IsActive);
+
+    private static readonly Func<CatalogService, AdminCatalogServiceResponse> MapServiceResponse =
+        ServiceResponseProjection.Compile();
+
     public static RouteGroupBuilder MapAdminCatalogEndpoints(this RouteGroupBuilder api)
     {
         var catalog = api.MapGroup("/admin/catalog")
@@ -26,7 +39,7 @@ public static class AdminCatalogEndpoints
         var services = await context.CatalogServices.AsNoTracking()
             .OrderBy(service => service.DisplayOrder)
             .ThenBy(service => service.Name)
-            .Select(ToResponse())
+            .Select(ServiceResponseProjection)
             .ToListAsync(cancellationToken);
         return TypedResults.Ok<IReadOnlyList<AdminCatalogServiceResponse>>(services);
     }
@@ -46,7 +59,7 @@ public static class AdminCatalogEndpoints
 
             context.CatalogServices.Add(service);
             await context.SaveChangesAsync(cancellationToken);
-            var response = ToResponse(service);
+            var response = MapServiceResponse(service);
             return TypedResults.Created($"/api/admin/catalog/services/{service.Id}", response);
         }
         catch (CatalogServiceValidationException exception)
@@ -80,25 +93,11 @@ public static class AdminCatalogEndpoints
             }
 
             await context.SaveChangesAsync(cancellationToken);
-            return TypedResults.Ok(ToResponse(service));
+            return TypedResults.Ok(MapServiceResponse(service));
         }
         catch (CatalogServiceValidationException exception)
         {
             return TypedResults.ValidationProblem(exception.Errors);
         }
     }
-
-    private static Expression<Func<CatalogService, AdminCatalogServiceResponse>> ToResponse() =>
-        service => new AdminCatalogServiceResponse(
-            service.Id,
-            service.Name,
-            service.Description,
-            service.DurationMinutes,
-            service.PriceInCents,
-            service.DisplayOrder,
-            service.IsActive);
-
-    private static AdminCatalogServiceResponse ToResponse(CatalogService service) =>
-        new(service.Id, service.Name, service.Description, service.DurationMinutes,
-            service.PriceInCents, service.DisplayOrder, service.IsActive);
 }
