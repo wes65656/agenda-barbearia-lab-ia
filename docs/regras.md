@@ -22,7 +22,7 @@ Este documento registra o comportamento esperado do produto. Mudanças de regra 
 - Cada barbeiro pode ver e alterar somente a própria agenda.
 - Horários oferecidos precisam respeitar o expediente, as folgas e os bloqueios cadastrados.
 - Um agendamento só é confirmado depois que o sistema valida e grava a reserva com sucesso.
-- Nesta versão, somente o barbeiro pode cancelar um agendamento, pelo painel; o cancelamento libera o intervalo para novos agendamentos.
+- Nesta versão, o barbeiro pode cancelar somente os agendamentos da própria agenda que ainda não terminaram. O cancelamento libera o intervalo para novos agendamentos.
 - O limite é de até três reservas futuras ativas por WhatsApp. São permitidas até cinco tentativas por WhatsApp em dez minutos e dez tentativas por endereço IP em cinco minutos.
 - Reservas novas exigem um WhatsApp brasileiro com DDD. A cota conta o mesmo número com ou sem o código de país 55 ou o prefixo 0. Contatos legados reconhecíveis são convertidos para o formato com código de país, e números antigos não reconhecidos são preservados até o fim do prazo de retenção.
 - O nome e o WhatsApp são usados para administrar a reserva e ficam acessíveis somente ao barbeiro daquela agenda. Não podem ser incluídos em logs ou respostas públicas.

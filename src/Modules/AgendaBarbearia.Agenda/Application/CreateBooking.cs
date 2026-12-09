@@ -1,9 +1,7 @@
 using System.Data;
-using System.Globalization;
 using AgendaBarbearia.Acesso;
 using AgendaBarbearia.Catalogo;
 using AgendaBarbearia.Infrastructure.Persistence;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -11,7 +9,7 @@ namespace AgendaBarbearia.Agenda.Application;
 
 public sealed class CreateBooking(
     ApplicationDbContext context,
-    UserManager<BarberAccount> users,
+    BookingEligibility eligibility,
     BusinessSchedule schedule,
     TimeProvider clock,
     BookingAbuseGuard abuseGuard)
@@ -34,19 +32,17 @@ public sealed class CreateBooking(
 
         var name = customerName?.Trim();
         if (string.IsNullOrWhiteSpace(name) || name.Length > 120 ||
-            !DateTime.TryParseExact(startLocal, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out var localStart))
+            !AgendaLocalTime.TryParse(startLocal, out var localStart))
         {
             return new(BookingStatus.InvalidRequest);
         }
 
-        var barber = await users.FindByIdAsync(barberId.ToString());
-        var service = await context.CatalogServices.AsNoTracking()
-            .SingleOrDefaultAsync(item => item.Id == serviceId && item.IsActive, cancellationToken);
-        if (barber is null || !barber.IsBookable || !await users.IsInRoleAsync(barber, AccessRoles.Barber) || service is null)
+        if (await eligibility.FindAsync(barberId, serviceId, cancellationToken) is not { } options)
         {
             return new(BookingStatus.Unavailable);
         }
+
+        var (barber, service) = options;
 
         if (!schedule.IsValidBookingStart(localStart, service.DurationMinutes))
         {

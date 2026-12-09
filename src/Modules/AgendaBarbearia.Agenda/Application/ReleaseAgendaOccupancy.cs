@@ -13,16 +13,17 @@ public sealed class ReleaseAgendaOccupancy(ApplicationDbContext context, TimePro
 
     private async Task<bool> ExecuteAsync(Guid barberId, Guid id, OccupancyKind kind, CancellationToken cancellationToken)
     {
-        var occupancy = await context.AgendaOccupancies.SingleOrDefaultAsync(
-            item => item.Id == id && item.BarberId == barberId && item.Kind == kind && item.ReleasedAtUtc == null,
-            cancellationToken);
-        if (occupancy is null)
+        var now = clock.GetUtcNow().ToUniversalTime();
+        var occupancies = context.AgendaOccupancies.Where(
+            item => item.Id == id && item.BarberId == barberId && item.Kind == kind && item.ReleasedAtUtc == null);
+        if (kind == OccupancyKind.Booking)
         {
-            return false;
+            occupancies = occupancies.Where(item => item.EndUtc > now);
         }
 
-        occupancy.Release(clock.GetUtcNow());
-        await context.SaveChangesAsync(cancellationToken);
-        return true;
+        var released = await occupancies.ExecuteUpdateAsync(
+            setters => setters.SetProperty(item => item.ReleasedAtUtc, now),
+            cancellationToken);
+        return released == 1;
     }
 }

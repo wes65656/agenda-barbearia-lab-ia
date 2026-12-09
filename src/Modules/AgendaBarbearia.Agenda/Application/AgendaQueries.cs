@@ -1,13 +1,11 @@
-using AgendaBarbearia.Acesso;
 using AgendaBarbearia.Infrastructure.Persistence;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgendaBarbearia.Agenda.Application;
 
 public sealed class AgendaQueries(
     ApplicationDbContext context,
-    UserManager<BarberAccount> users,
+    BookingEligibility eligibility,
     BusinessSchedule schedule,
     TimeProvider clock)
 {
@@ -21,12 +19,12 @@ public sealed class AgendaQueries(
             return [];
         }
 
-        var barber = await users.FindByIdAsync(barberId.ToString());
-        var service = await context.CatalogServices.AsNoTracking().SingleOrDefaultAsync(item => item.Id == serviceId && item.IsActive, cancellationToken);
-        if (barber is null || !barber.IsBookable || !await users.IsInRoleAsync(barber, AccessRoles.Barber) || service is null)
+        if (await eligibility.FindAsync(barberId, serviceId, cancellationToken) is not { } options)
         {
             return [];
         }
+
+        var service = options.Service;
 
         var (dayStart, dayEnd) = GetDayBoundsUtc(date);
         var activeOccupancies = await context.AgendaOccupancies.AsNoTracking()
