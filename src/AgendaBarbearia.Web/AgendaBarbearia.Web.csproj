@@ -2,7 +2,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Infrastructure\AgendaBarbearia.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\AgendaBarbearia.Catalogo\AgendaBarbearia.Catalogo.csproj" />
-    <ProjectReference Include="..\Modules\AgendaBarbearia.Agenda\AgendaBarbearia.Agenda.csproj" />
+    <ProjectReference Include="..\Modules\AgendaBarbearia.Agenda\Domain\AgendaBarbearia.Agenda.csproj" />
+    <ProjectReference Include="..\Modules\AgendaBarbearia.Agenda\Application\AgendaBarbearia.Agenda.Application.csproj" />
     <ProjectReference Include="..\Modules\AgendaBarbearia.Acesso\AgendaBarbearia.Acesso.csproj" />
   </ItemGroup>
   <ItemGroup>

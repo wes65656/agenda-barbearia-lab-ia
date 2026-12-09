@@ -9,7 +9,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Modules\AgendaBarbearia.Acesso\AgendaBarbearia.Acesso.csproj" />
-    <ProjectReference Include="..\Modules\AgendaBarbearia.Agenda\AgendaBarbearia.Agenda.csproj" />
+    <ProjectReference Include="..\Modules\AgendaBarbearia.Agenda\Domain\AgendaBarbearia.Agenda.csproj" />
     <ProjectReference Include="..\Modules\AgendaBarbearia.Catalogo\AgendaBarbearia.Catalogo.csproj" />
   </ItemGroup>
   <ItemGroup>

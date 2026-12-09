@@ -1,5 +1,4 @@
 using AgendaBarbearia.Acesso;
-using AgendaBarbearia.Catalogo;
 using AgendaBarbearia.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -49,14 +48,4 @@ public static class CatalogEndpoints
 
         return TypedResults.Ok<IReadOnlyList<BarberSummaryResponse>>(barbers);
     }
-
-    public sealed record CatalogServiceResponse(
-        Guid Id,
-        string Name,
-        string? Description,
-        int DurationMinutes,
-        int? PriceInCents,
-        int DisplayOrder);
-
-    public sealed record BarberSummaryResponse(Guid Id, string DisplayName);
 }

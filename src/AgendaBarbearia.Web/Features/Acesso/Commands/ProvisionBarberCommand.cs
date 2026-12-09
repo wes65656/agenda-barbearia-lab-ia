@@ -7,6 +7,20 @@ namespace AgendaBarbearia.Web.Features.Acesso;
 
 public static class ProvisionBarberCommand
 {
+    public static async Task<int?> TryRunAsync(IServiceProvider services, string[] args)
+    {
+        var accountRole = args.Length == 1
+            ? args[0].ToLowerInvariant() switch
+            {
+                "provision-barber" => AccessRoles.Barber,
+                "provision-shop-admin" => AccessRoles.ShopAdmin,
+                _ => null
+            }
+            : null;
+
+        return accountRole is null ? null : await RunAsync(services, accountRole);
+    }
+
     public static async Task<int> RunAsync(IServiceProvider services, string role = AccessRoles.Barber)
     {
         var accountType = role == AccessRoles.ShopAdmin ? "administrador" : "barbeiro";

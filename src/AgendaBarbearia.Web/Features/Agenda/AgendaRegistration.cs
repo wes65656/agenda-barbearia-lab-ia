@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using AgendaBarbearia.Agenda;
+using AgendaBarbearia.Agenda.Application;
 
 namespace AgendaBarbearia.Web.Features.Agenda;
 
@@ -12,7 +13,10 @@ internal static class AgendaRegistration
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<BusinessSchedule>();
         services.AddSingleton<BookingAbuseGuard>();
+        services.AddScoped<AgendaQueries>();
         services.AddScoped<CreateBooking>();
+        services.AddScoped<CreateBlock>();
+        services.AddScoped<ReleaseAgendaOccupancy>();
         services.AddSingleton<BookingContactRetentionService>();
         services.AddHostedService(provider => provider.GetRequiredService<BookingContactRetentionService>());
         services.AddRateLimiter(options =>

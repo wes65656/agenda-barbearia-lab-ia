@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace AgendaBarbearia.Web.Features.Agenda;
+namespace AgendaBarbearia.Agenda.Application;
 
 public sealed class BookingAbuseGuard
 {
