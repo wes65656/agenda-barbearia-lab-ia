@@ -28,28 +28,39 @@ public sealed class AgendaQueries(
             return [];
         }
 
-        var dayStartLocal = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
-        var dayEndLocal = dayStartLocal.AddDays(1);
-        var dayStartUtc = schedule.ToUtc(dayStartLocal);
-        var dayEndUtc = schedule.ToUtc(dayEndLocal);
-        var occupied = await context.AgendaOccupancies.AsNoTracking()
-            .Where(item => item.BarberId == barberId && item.ReleasedAtUtc == null && item.StartUtc < dayEndUtc && item.EndUtc > dayStartUtc)
+        var (dayStart, dayEnd) = GetDayBoundsUtc(date);
+        var activeOccupancies = await context.AgendaOccupancies.AsNoTracking()
+            .Where(item => item.BarberId == barberId &&
+                item.ReleasedAtUtc == null &&
+                item.StartUtc < dayEnd &&
+                item.EndUtc > dayStart)
             .Select(item => new { item.StartUtc, item.EndUtc })
             .ToListAsync(cancellationToken);
 
-        return BusinessSchedule.CandidateStarts(date)
-            .Where(local => schedule.IsValidBookingStart(local, service.DurationMinutes))
-            .Select(local => new { Local = local, Utc = schedule.ToUtc(local) })
-            .Where(slot => occupied.All(item => slot.Utc >= item.EndUtc || slot.Utc.AddMinutes(service.DurationMinutes) <= item.StartUtc))
-            .Select(slot => slot.Local)
-            .ToArray();
+        var availableStarts = new List<DateTime>();
+        foreach (var localStart in BusinessSchedule.CandidateStarts(date))
+        {
+            if (!schedule.IsValidBookingStart(localStart, service.DurationMinutes))
+            {
+                continue;
+            }
+
+            var startUtc = schedule.ToUtc(localStart);
+            var endUtc = startUtc.AddMinutes(service.DurationMinutes);
+            var overlaps = activeOccupancies.Any(item => startUtc < item.EndUtc && endUtc > item.StartUtc);
+            if (!overlaps)
+            {
+                availableStarts.Add(localStart);
+            }
+        }
+
+        return availableStarts;
     }
 
     public async Task<IReadOnlyList<OwnAgendaItem>> GetOwnAgendaAsync(
         Guid barberId, DateOnly date, CancellationToken cancellationToken)
     {
-        var from = schedule.ToUtc(date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified));
-        var until = schedule.ToUtc(date.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified));
+        var (from, until) = GetDayBoundsUtc(date);
         return await context.AgendaOccupancies.AsNoTracking()
             .Where(item => item.BarberId == barberId && item.StartUtc < until && item.EndUtc > from)
             .OrderBy(item => item.StartUtc)
@@ -57,6 +68,12 @@ public sealed class AgendaQueries(
                 item.ServiceName, item.Contact == null ? null : item.Contact.CustomerName,
                 item.Contact == null ? null : item.Contact.WhatsApp, item.ReleasedAtUtc))
             .ToListAsync(cancellationToken);
+    }
+
+    private (DateTimeOffset Start, DateTimeOffset End) GetDayBoundsUtc(DateOnly date)
+    {
+        var localMidnight = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+        return (schedule.ToUtc(localMidnight), schedule.ToUtc(localMidnight.AddDays(1)));
     }
 }
 
