@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -10,7 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AgendaBarbearia.Web\AgendaBarbearia.Web.csproj" />
     <ProjectReference Include="..\..\src\Modules\AgendaBarbearia.Catalogo\AgendaBarbearia.Catalogo.csproj" />
-    <ProjectReference Include="..\..\src\Modules\AgendaBarbearia.Agenda\AgendaBarbearia.Agenda.csproj" />
+    <ProjectReference Include="..\..\src\Modules\AgendaBarbearia.Agenda\Domain\AgendaBarbearia.Agenda.csproj" />
     <ProjectReference Include="..\..\src\Modules\AgendaBarbearia.Acesso\AgendaBarbearia.Acesso.csproj" />
     <ProjectReference Include="..\..\src\Infrastructure\AgendaBarbearia.Infrastructure.csproj" />
   </ItemGroup>

@@ -101,25 +101,4 @@ public static class AdminCatalogEndpoints
     private static AdminCatalogServiceResponse ToResponse(CatalogService service) =>
         new(service.Id, service.Name, service.Description, service.DurationMinutes,
             service.PriceInCents, service.DisplayOrder, service.IsActive);
-
-    public sealed record CatalogServiceRequest(
-        string? Name,
-        string? Description,
-        int DurationMinutes,
-        int? PriceInCents,
-        int DisplayOrder,
-        bool IsActive = true)
-    {
-        public CatalogServiceDraft ToDraft() =>
-            new(Name, Description, DurationMinutes, PriceInCents, DisplayOrder);
-    }
-
-    public sealed record AdminCatalogServiceResponse(
-        Guid Id,
-        string Name,
-        string? Description,
-        int DurationMinutes,
-        int? PriceInCents,
-        int DisplayOrder,
-        bool IsActive);
 }

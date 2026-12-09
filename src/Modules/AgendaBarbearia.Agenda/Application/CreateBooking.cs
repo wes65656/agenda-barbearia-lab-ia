@@ -1,15 +1,14 @@
 using System.Data;
 using System.Globalization;
 using AgendaBarbearia.Acesso;
-using AgendaBarbearia.Agenda;
 using AgendaBarbearia.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace AgendaBarbearia.Web.Features.Agenda;
+namespace AgendaBarbearia.Agenda.Application;
 
-internal sealed class CreateBooking(
+public sealed class CreateBooking(
     ApplicationDbContext context,
     UserManager<BarberAccount> users,
     BusinessSchedule schedule,
@@ -89,7 +88,7 @@ internal sealed class CreateBooking(
     }
 }
 
-internal enum BookingStatus
+public enum BookingStatus
 {
     Created,
     InvalidPhone,
@@ -101,6 +100,6 @@ internal enum BookingStatus
     QuotaExceeded
 }
 
-internal sealed record BookingResult(BookingStatus Status, BookingReceipt? Receipt = null);
+public sealed record BookingResult(BookingStatus Status, BookingReceipt? Receipt = null);
 
-internal sealed record BookingReceipt(Guid Id, string BarberName, string ServiceName, DateTime StartLocal, DateTime EndLocal);
+public sealed record BookingReceipt(Guid Id, string BarberName, string ServiceName, DateTime StartLocal, DateTime EndLocal);

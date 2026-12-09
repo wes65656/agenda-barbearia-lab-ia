@@ -11,7 +11,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Modules", "Modules", "{EC44
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgendaBarbearia.Catalogo", "src\Modules\AgendaBarbearia.Catalogo\AgendaBarbearia.Catalogo.csproj", "{8269C699-F30F-4E56-A78B-B7E3AC3153B8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgendaBarbearia.Agenda", "src\Modules\AgendaBarbearia.Agenda\AgendaBarbearia.Agenda.csproj", "{7D6DAFA9-5565-4E26-9DFF-738B9909AC78}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgendaBarbearia.Agenda", "src\Modules\AgendaBarbearia.Agenda\Domain\AgendaBarbearia.Agenda.csproj", "{7D6DAFA9-5565-4E26-9DFF-738B9909AC78}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgendaBarbearia.Acesso", "src\Modules\AgendaBarbearia.Acesso\AgendaBarbearia.Acesso.csproj", "{D9230D71-B40F-43BF-A526-9450B258095A}"
 EndProject
@@ -22,6 +22,8 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Infrastructure", "Infrastructure", "{9048EB7F-3875-A59E-E36B-5BD4C6F2A282}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgendaBarbearia.Infrastructure", "src\Infrastructure\AgendaBarbearia.Infrastructure.csproj", "{3F0D8ED2-1ABE-4FEA-A612-A98D9FAADCE5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgendaBarbearia.Agenda.Application", "src\Modules\AgendaBarbearia.Agenda\Application\AgendaBarbearia.Agenda.Application.csproj", "{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -105,6 +107,18 @@ Global
 		{3F0D8ED2-1ABE-4FEA-A612-A98D9FAADCE5}.Release|x64.Build.0 = Release|Any CPU
 		{3F0D8ED2-1ABE-4FEA-A612-A98D9FAADCE5}.Release|x86.ActiveCfg = Release|Any CPU
 		{3F0D8ED2-1ABE-4FEA-A612-A98D9FAADCE5}.Release|x86.Build.0 = Release|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Debug|x64.Build.0 = Debug|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Debug|x86.Build.0 = Debug|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Release|x64.ActiveCfg = Release|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Release|x64.Build.0 = Release|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Release|x86.ActiveCfg = Release|Any CPU
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -118,5 +132,6 @@ Global
 		{E1F3EFD5-8F79-4177-97ED-08B26596B80D} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{9048EB7F-3875-A59E-E36B-5BD4C6F2A282} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{3F0D8ED2-1ABE-4FEA-A612-A98D9FAADCE5} = {9048EB7F-3875-A59E-E36B-5BD4C6F2A282}
+		{B99C4647-2C71-441A-BA6C-0DCEB97C5FFE} = {EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}
 	EndGlobalSection
 EndGlobal

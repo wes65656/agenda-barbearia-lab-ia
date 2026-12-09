@@ -13,6 +13,12 @@
 - Codex, rodando na máquina local, é a ferramenta de desenvolvimento; suas instruções ficam em `AGENTS.md`.
 - A primeira versão do site não inclui funcionalidades de IA para clientes.
 
+## Inicialização do host Web
+
+- Comece por `src/AgendaBarbearia.Web/Program.cs` para ver o registro de serviços e a ordem dos middlewares. Routing, rate limiting, autenticação, autorização e antiforgery aparecem na ordem em que são instalados.
+- `OpenApi/SwaggerConfiguration.cs` define o documento e a interface Swagger, habilitados no ambiente Development.
+- `Endpoints/ApiEndpoints.cs` reúne as rotas em `/api` e aplica o filtro antiforgery comum. Cada funcionalidade define as suas próprias rotas em `Features/`.
+
 ## Banco e migrações
 
 - PostgreSQL é executado em Docker no desenvolvimento e nos testes de integração.
@@ -30,13 +36,13 @@
 
 ## API de catálogo
 
-- As rotas públicas e administrativas de serviços ficam juntas em `src/AgendaBarbearia.Web/Features/Catalogo`. Os testes de regras, API e migração ficam em `tests/AgendaBarbearia.Tests/Catalogo`.
+- Em `src/AgendaBarbearia.Web/Features/Catalogo`, procure as rotas públicas e administrativas em `Endpoints/` e os dados que entram e saem da API em `Contracts/`. Os testes ficam em `tests/AgendaBarbearia.Tests/Catalogo`.
 - O host Web publica `GET /api/catalog/services` e `GET /api/catalog/barbers` sem autenticação. DTOs públicos são explícitos e não incluem e-mail ou nome de usuário.
 - A gestão administrativa do catálogo usa JSON e cookies Identity. A role `ShopAdmin` controla a gestão de serviços.
 
 ## API de acesso
 
-- As rotas de login, sessão e saída e o comando de criação de contas ficam em `src/AgendaBarbearia.Web/Features/Acesso`. Os testes da API e da migração do Identity ficam em `tests/AgendaBarbearia.Tests/Acesso`.
+- Em `src/AgendaBarbearia.Web/Features/Acesso`, procure login e sessão em `Endpoints/`, os contratos JSON em `Contracts/`, o provisionamento em `Commands/` e o registro do Identity, cookies e antiforgery em `Configuration/`. Os testes ficam em `tests/AgendaBarbearia.Tests/Acesso`.
 - As operações de sessão usam JSON e cookies Identity.
 - Todos os métodos HTTP de mutação sob `/api` passam por validação antiforgery com o cabeçalho `X-CSRF-TOKEN`; o token é obtido por `GET /api/auth/antiforgery`.
 - Login usa resposta genérica para credenciais inválidas e lockout de 5 tentativas por 15 minutos. Os cookies de autenticação são HttpOnly, Secure e SameSite Lax.
@@ -44,8 +50,8 @@
 
 ## API da agenda
 
-- Comece por `src/AgendaBarbearia.Web/Features/Agenda` para encontrar as rotas, a criação de reservas, o controle de tentativas e a retenção de contatos. `Program.cs` registra a funcionalidade com `AddAgenda()` e expõe as rotas com `MapAgendaEndpoints()`.
-- As regras de expediente e as entidades ficam no módulo Agenda. Os testes de disponibilidade, reserva, conflitos no PostgreSQL e retenção ficam em `tests/AgendaBarbearia.Tests/Agenda`.
+- Em `src/AgendaBarbearia.Web/Features/Agenda`, procure as rotas em `Endpoints/` e as entradas e respostas HTTP em `Contracts/`. `AgendaRegistration.cs` registra a funcionalidade, o limite por IP e a retenção de contatos.
+- Em `src/Modules/AgendaBarbearia.Agenda`, `Domain/` contém as entidades e regras de expediente. Em `Application/` ficam as consultas de disponibilidade e agenda, a reserva, o bloqueio e a liberação de horários. O projeto de aplicação usa o contexto EF compartilhado e expõe resultados para as rotas. Os testes ficam em `tests/AgendaBarbearia.Tests/Agenda`.
 - `GET /api/agenda/availability` recebe barbeiro, serviço e data local; devolve somente inícios livres no fuso `America/Maceio`.
 - `POST /api/agenda/bookings` cria uma reserva anônima com nome e WhatsApp. O contato fica em `BookingContacts`; a resposta pública contém apenas a referência, barbeiro, serviço e horário.
 - `GET /api/agenda/me` lista as ocupações da data para o barbeiro autenticado. `POST /api/agenda/me/blocks`, `DELETE /api/agenda/me/blocks/{id}` e `POST /api/agenda/me/bookings/{id}/cancel` operam somente na agenda do ID autenticado.
