@@ -28,7 +28,7 @@ public static class AgendaEndpoints
     {
         var starts = await queries.GetAvailabilityAsync(barberId, serviceId, date, cancellationToken);
         return TypedResults.Ok(new AvailabilityResponse(starts
-            .Select(start => start.ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture))
+            .Select(AgendaLocalTime.Format)
             .ToArray()));
     }
 
@@ -42,8 +42,8 @@ public static class AgendaEndpoints
             { Status: BookingStatus.Created, Receipt: { } receipt } =>
                 TypedResults.Created($"/api/agenda/bookings/{receipt.Id}", new BookingCreatedResponse(
                     receipt.Id, receipt.BarberName, receipt.ServiceName,
-                    receipt.StartLocal.ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture),
-                    receipt.EndLocal.ToString("yyyy-MM-dd'T'HH:mm", System.Globalization.CultureInfo.InvariantCulture))),
+                    AgendaLocalTime.Format(receipt.StartLocal),
+                    AgendaLocalTime.Format(receipt.EndLocal))),
             { Status: BookingStatus.InvalidPhone } => Invalid("whatsApp", "Informe um WhatsApp brasileiro válido com DDD."),
             { Status: BookingStatus.InvalidRequest } => Invalid("request", "Dados da reserva inválidos."),
             { Status: BookingStatus.InvalidTime } => Invalid("startLocal", "O horário não está disponível para agendamento."),
@@ -65,7 +65,7 @@ public static class AgendaEndpoints
         DateOnly date, HttpContext httpContext, AgendaQueries queries, UserManager<BarberAccount> users,
         CancellationToken cancellationToken)
     {
-        if (!Guid.TryParse(users.GetUserId(httpContext.User), out var barberId))
+        if (!TryGetBarberId(httpContext, users, out var barberId))
         {
             return TypedResults.Unauthorized();
         }
@@ -85,7 +85,11 @@ public static class AgendaEndpoints
         CreateBlockRequest request, HttpContext httpContext, CreateBlock createBlock,
         UserManager<BarberAccount> users, CancellationToken cancellationToken)
     {
-        var barberId = Guid.Parse(users.GetUserId(httpContext.User)!);
+        if (!TryGetBarberId(httpContext, users, out var barberId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
         var result = await createBlock.ExecuteAsync(barberId, request.StartLocal, request.EndLocal, cancellationToken);
         return result switch
         {
@@ -105,7 +109,11 @@ public static class AgendaEndpoints
         Guid id, HttpContext httpContext, ReleaseAgendaOccupancy releaseOccupancy, UserManager<BarberAccount> users,
         CancellationToken cancellationToken)
     {
-        var barberId = Guid.Parse(users.GetUserId(httpContext.User)!);
+        if (!TryGetBarberId(httpContext, users, out var barberId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
         return await releaseOccupancy.RemoveBlockAsync(barberId, id, cancellationToken)
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
@@ -115,9 +123,16 @@ public static class AgendaEndpoints
         Guid id, HttpContext httpContext, ReleaseAgendaOccupancy releaseOccupancy, UserManager<BarberAccount> users,
         CancellationToken cancellationToken)
     {
-        var barberId = Guid.Parse(users.GetUserId(httpContext.User)!);
+        if (!TryGetBarberId(httpContext, users, out var barberId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
         return await releaseOccupancy.CancelBookingAsync(barberId, id, cancellationToken)
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
     }
+
+    private static bool TryGetBarberId(HttpContext context, UserManager<BarberAccount> users, out Guid barberId) =>
+        Guid.TryParse(users.GetUserId(context.User), out barberId);
 }

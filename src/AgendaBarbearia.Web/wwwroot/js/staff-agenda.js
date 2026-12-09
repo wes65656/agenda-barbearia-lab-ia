@@ -40,7 +40,13 @@ function showAgendaItem(item) {
     const isBlock = item.kind === "Block";
     const row = makeElement("li", "", "team-record d-flex flex-wrap align-items-center justify-content-between gap-3 border rounded-3 p-3");
     const copy = makeElement("div");
-    const state = item.releasedAtUtc ? (isBlock ? "Bloqueio removido" : "Reserva cancelada") : (isBlock ? "Bloqueado" : "Reservado");
+    const hasEnded = !isBlock && Date.parse(item.endUtc) <= Date.now();
+    let state = isBlock ? "Bloqueado" : "Reservado";
+    if (item.releasedAtUtc) {
+        state = isBlock ? "Bloqueio removido" : "Reserva cancelada";
+    } else if (hasEnded) {
+        state = "Reserva encerrada";
+    }
     copy.append(
         makeElement("p", `${appointmentTime.format(new Date(item.startUtc))} – ${appointmentTime.format(new Date(item.endUtc))}`, "small mb-1"),
         makeElement("h3", isBlock ? "Bloqueio de horário" : item.serviceName ?? "Reserva", "h6 mb-1"),
@@ -50,7 +56,7 @@ function showAgendaItem(item) {
         copy.append(makeElement("p", [item.customerName, item.whatsApp].filter(Boolean).join(" · "), "mb-0"));
     }
     row.append(copy);
-    if (!item.releasedAtUtc) {
+    if (!item.releasedAtUtc && !hasEnded) {
         row.append(actionButton(isBlock ? "Remover bloqueio" : "Cancelar reserva", () => confirmAgendaAction(item, isBlock)));
     }
     return row;

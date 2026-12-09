@@ -6,6 +6,8 @@ namespace AgendaBarbearia.Web.Features.Agenda;
 public sealed class BookingContactRetentionService(IServiceScopeFactory scopeFactory, TimeProvider timeProvider, ILogger<BookingContactRetentionService> logger) : BackgroundService
 {
     private static readonly TimeSpan Retention = TimeSpan.FromDays(90);
+    private static readonly TimeSpan CleanupInterval = TimeSpan.FromHours(24);
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(5);
 
     public async Task<int> DeleteExpiredContactsAsync(CancellationToken cancellationToken = default)
     {
@@ -32,7 +34,7 @@ public sealed class BookingContactRetentionService(IServiceScopeFactory scopeFac
         try
         {
             await DeleteExpiredContactsAsync(cancellationToken);
-            return TimeSpan.FromHours(24);
+            return CleanupInterval;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -41,7 +43,7 @@ public sealed class BookingContactRetentionService(IServiceScopeFactory scopeFac
         catch (Exception exception)
         {
             logger.LogWarning(exception, "A limpeza periódica de contatos de reserva falhou; uma nova tentativa ocorrerá no próximo ciclo.");
-            return TimeSpan.FromMinutes(5);
+            return RetryDelay;
         }
     }
 }

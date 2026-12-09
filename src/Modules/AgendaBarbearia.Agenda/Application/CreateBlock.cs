@@ -1,4 +1,3 @@
-using System.Globalization;
 using AgendaBarbearia.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -10,7 +9,7 @@ public sealed class CreateBlock(ApplicationDbContext context, BusinessSchedule s
     public async Task<BlockResult> ExecuteAsync(
         Guid barberId, string? start, string? end, CancellationToken cancellationToken)
     {
-        if (!TryLocal(start, out var startLocal) || !TryLocal(end, out var endLocal) ||
+        if (!AgendaLocalTime.TryParse(start, out var startLocal) || !AgendaLocalTime.TryParse(end, out var endLocal) ||
             startLocal.Minute % 30 != 0 || endLocal.Minute % 30 != 0 ||
             startLocal <= schedule.ToLocal(clock.GetUtcNow()) || endLocal <= startLocal)
         {
@@ -41,9 +40,6 @@ public sealed class CreateBlock(ApplicationDbContext context, BusinessSchedule s
             return new(BlockStatus.Conflict);
         }
     }
-
-    private static bool TryLocal(string? value, out DateTime local) =>
-        DateTime.TryParseExact(value, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out local);
 }
 
 public enum BlockStatus

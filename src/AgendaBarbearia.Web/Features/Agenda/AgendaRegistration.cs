@@ -13,6 +13,7 @@ internal static class AgendaRegistration
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<BusinessSchedule>();
         services.AddSingleton<BookingAbuseGuard>();
+        services.AddScoped<BookingEligibility>();
         services.AddScoped<AgendaQueries>();
         services.AddScoped<CreateBooking>();
         services.AddScoped<CreateBlock>();

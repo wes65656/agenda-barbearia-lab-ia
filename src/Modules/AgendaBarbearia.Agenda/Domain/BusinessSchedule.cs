@@ -3,7 +3,14 @@ namespace AgendaBarbearia.Agenda;
 public sealed class BusinessSchedule(TimeProvider timeProvider)
 {
     public const string TimeZoneId = "America/Maceio";
+    private const int SlotMinutes = 30;
+    private static readonly TimeSpan SlotInterval = TimeSpan.FromMinutes(SlotMinutes);
     private static readonly TimeZoneInfo BusinessTimeZone = TimeZoneInfo.FindSystemTimeZoneById(TimeZoneId);
+    private static readonly (TimeSpan Start, TimeSpan End)[] WorkWindows =
+    [
+        (TimeSpan.FromHours(9), TimeSpan.FromHours(12)),
+        (TimeSpan.FromHours(13), TimeSpan.FromHours(18))
+    ];
 
     public DateTimeOffset ToUtc(DateTime localTime)
     {
@@ -24,7 +31,8 @@ public sealed class BusinessSchedule(TimeProvider timeProvider)
 
     public bool IsValidBookingStart(DateTime localStart, int durationMinutes)
     {
-        if (durationMinutes <= 0 || durationMinutes % 30 != 0 || localStart.Minute % 30 != 0 || localStart.Second != 0 || localStart.Millisecond != 0)
+        if (durationMinutes <= 0 || durationMinutes % SlotMinutes != 0 ||
+            localStart.Minute % SlotMinutes != 0 || localStart.Second != 0 || localStart.Millisecond != 0)
         {
             return false;
         }
@@ -45,33 +53,31 @@ public sealed class BusinessSchedule(TimeProvider timeProvider)
             return false;
         }
 
-        if (localStart.DayOfWeek is DayOfWeek.Sunday or DayOfWeek.Monday)
+        if (!IsWorkday(localStart.DayOfWeek))
         {
             return false;
         }
 
         var startOfDay = localStart.TimeOfDay;
         var endOfDay = startOfDay + TimeSpan.FromMinutes(durationMinutes);
-        var morningStart = startOfDay >= TimeSpan.FromHours(9) && endOfDay <= TimeSpan.FromHours(12);
-        var afternoonStart = startOfDay >= TimeSpan.FromHours(13) && endOfDay <= TimeSpan.FromHours(18);
-        return morningStart || afternoonStart;
+        return WorkWindows.Any(window => startOfDay >= window.Start && endOfDay <= window.End);
     }
 
     public static IEnumerable<DateTime> CandidateStarts(DateOnly date)
     {
-        if (date.DayOfWeek is DayOfWeek.Sunday or DayOfWeek.Monday)
+        if (!IsWorkday(date.DayOfWeek))
         {
             yield break;
         }
 
-        for (var time = TimeSpan.FromHours(9); time < TimeSpan.FromHours(12); time += TimeSpan.FromMinutes(30))
+        foreach (var window in WorkWindows)
         {
-            yield return date.ToDateTime(TimeOnly.FromTimeSpan(time), DateTimeKind.Unspecified);
-        }
-
-        for (var time = TimeSpan.FromHours(13); time < TimeSpan.FromHours(18); time += TimeSpan.FromMinutes(30))
-        {
-            yield return date.ToDateTime(TimeOnly.FromTimeSpan(time), DateTimeKind.Unspecified);
+            for (var time = window.Start; time < window.End; time += SlotInterval)
+            {
+                yield return date.ToDateTime(TimeOnly.FromTimeSpan(time), DateTimeKind.Unspecified);
+            }
         }
     }
+
+    private static bool IsWorkday(DayOfWeek day) => day is not (DayOfWeek.Sunday or DayOfWeek.Monday);
 }
